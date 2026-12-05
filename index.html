@@ -1,159 +1,344 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محاسبي برو | نظام إدارة حسابات الشركات</title>
-    <script src="https://tailwindcss.com"></script>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        body { font-family: 'Cairo', sans-serif; }
-        /* تحسين شكل شريط التمرير */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبي برو | نظام إدارة حسابات الشركات</title>
+<style>
+  @import url('https://googleapis.com');
+
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --dark: #0f172a;
+    --dark-secondary: #1e293b;
+    --bg: #f1f5f9;
+    --white: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --blue-bg: #eff6ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* القائمة الجانبية */
+  .sidebar {
+    width: 260px;
+    background-color: var(--dark);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+    z-index: 10;
+  }
+
+  .brand {
+    padding: 24px;
+    border-bottom: 1px solid var(--dark-secondary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .brand h2 { font-size: 20px; font-weight: 800; }
+  .brand span { font-size: 12px; color: #94a3b8; display: block; }
+
+  .nav { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background-color: var(--dark-secondary); color: var(--white); }
+  .nav-btn.active { background-color: var(--primary); color: var(--white); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+  .sidebar-footer {
+    margin: 16px;
+    padding: 14px;
+    background: var(--dark-secondary);
+    border-radius: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .sidebar-footer div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+  /* المحتوى الرئيسي */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  header {
+    background: var(--white);
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  header h1 { font-size: 22px; font-weight: 800; color: var(--dark); }
+  header p { font-size: 13px; color: var(--muted); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), #4f46e5);
+    color: var(--white);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: transform 0.2s;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .container { padding: 32px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+  /* بطاقات الإحصائيات */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .card {
+    background: var(--white);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .card-title { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .card-value { font-size: 28px; font-weight: 800; margin: 8px 0; }
+  .card-badge { font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; display: inline-block; }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .income-text { color: var(--green); }
+  .income-bg { background: var(--green-bg); color: var(--green); }
+  .expense-text { color: var(--red); }
+  .expense-bg { background: var(--red-bg); color: var(--red); }
+  .profit-text { color: var(--primary); }
+  .profit-bg { background: var(--blue-bg); color: var(--primary); }
+
+  /* الجداول واللوحات */
+  .panel {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-header h2 { font-size: 18px; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; text-align: right; }
+  th { background: #f8fafc; padding: 14px 24px; font-size: 13px; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+  td { padding: 16px 24px; font-size: 14px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background-color: #f8fafc; }
+
+  .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .cat-tag { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+
+  .btn-delete {
+    background: var(--red-bg);
+    color: var(--red);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-delete:hover { background: #fee2e2; }
+
+  /* شجرة الحسابات */
+  .account-list { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .account-item {
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .account-item h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .account-item p { font-size: 13px; color: var(--muted); }
+
+  /* النافذة المنبثقة (Modal) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--white);
+    width: 100%;
+    max-width: 460px;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-header h3 { font-size: 18px; font-weight: 800; }
+  .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--dark); }
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+  .btn-secondary { background: #e2e8f0; color: var(--dark); border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+  .hidden { display: none !important; }
+</style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
+<body>
 
-    <div class="flex h-screen overflow-hidden">
-        <!-- القائمة الجانبية -->
-        <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-10">
-            <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-xl shadow-lg">
-                    📊
-                </div>
-                <div>
-                    <span class="text-xl font-extrabold tracking-wide block">محاسبي برو</span>
-                    <span class="text-xs text-slate-400">الإدارة المالية الذكية</span>
-                </div>
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">📊</div>
+      <div>
+        <h2>محاسبي برو</h2>
+        <span>الإدارة المالية الذكية</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button id="btn-dashboard" class="nav-btn active" onclick="showTab('dashboard')">🏠 لوحة التحكم</button>
+      <button id="btn-transactions" class="nav-btn" onclick="showTab('transactions')">📑 القيود والفواتير</button>
+      <button id="btn-accounts" class="nav-btn" onclick="showTab('accounts')">🌳 شجرة الحسابات</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><span>العملة:</span> <strong style="color:#10b981">ريال سعودي (SAR)</strong></div>
+      <div><span>الحفظ:</span> <span style="color:#60a5fa">تلقائي في المتصفح</span></div>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main">
+    <header>
+      <div>
+        <h1 id="page-title">لوحة التحكم المالية</h1>
+        <p>متابعة الإيرادات والمصروفات وصافي الأرباح لحظياً</p>
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ إضافة قيد / فاتورة</button>
+    </header>
+
+    <div class="container">
+      <!-- تبويب لوحة التحكم -->
+      <section id="tab-dashboard" class="tab-content">
+        <div class="cards-grid">
+          <div class="card">
+            <div>
+              <div class="card-title">إجمالي الإيرادات</div>
+              <div id="total-income" class="card-value income-text">0.00 ر.س</div>
+              <span class="card-badge income-bg">+ المقبوضات والمبيعات</span>
             </div>
+            <div class="card-icon income-bg">📈</div>
+          </div>
 
-            <nav class="flex-1 p-4 space-y-2">
-                <button id="btn-dashboard" onclick="showTab('dashboard')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl bg-blue-600 text-white font-semibold shadow-md transition-all">
-                    <span>🏠</span> <span>لوحة التحكم</span>
-                </button>
-                <button id="btn-transactions" onclick="showTab('transactions')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <span>📑</span> <span>القيود والفواتير</span>
-                </button>
-                <button id="btn-accounts" onclick="showTab('accounts')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                    <span>🌳</span> <span>شجرة الحسابات</span>
-                </button>
-            </nav>
-
-            <div class="p-4 m-4 rounded-xl bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 space-y-1">
-                <div class="flex justify-between">
-                    <span class="text-slate-400">العملة المعتمدة:</span>
-                    <span class="font-bold text-emerald-400">ريال سعودي (SAR)</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">حالة الحفظ:</span>
-                    <span class="text-blue-400">تلقائي محلي</span>
-                </div>
+          <div class="card">
+            <div>
+              <div class="card-title">إجمالي المصروفات</div>
+              <div id="total-expense" class="card-value expense-text">0.00 ر.س</div>
+              <span class="card-badge expense-bg">- المدفوعات والتشغيل</span>
             </div>
-        </aside>
+            <div class="card-icon expense-bg">📉</div>
+          </div>
 
-        <!-- المحتوى الرئيسي -->
-        <main class="flex-1 flex flex-col overflow-y-auto">
-            <!-- الشريط العلوي -->
-            <header class="bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200 px-8 py-4 flex justify-between items-center">
-                <div>
-                    <h1 id="page-title" class="text-2xl font-bold text-slate-800">لوحة التحكم المالية</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">نظرة شاملة على التدفقات النقدية والأرباح</p>
-                </div>
-                <button onclick="openModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all transform hover:-translate-y-0.5">
-                    <span class="text-lg leading-none">+</span> <span>إضافة قيد / فاتورة</span>
-                </button>
-            </header>
+          <div class="card">
+            <div>
+              <div class="card-title">صافي الربح</div>
 
-            <!-- 1. قسم لوحة التحكم -->
-            <section id="tab-dashboard" class="tab-content p-8 space-y-8 max-w-7xl mx-auto w-full">
-                <!-- بطاقات الملخص -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- بطاقة الإيرادات -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-500">إجمالي الإيرادات</p>
-                                <p id="total-income" class="text-3xl font-extrabold text-emerald-600 mt-2">0.00 ر.س</p>
-                            </div>
-                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
-                                📈
-                            </div>
-                        </div>
-                        <div class="mt-4 text-xs text-emerald-600 font-medium bg-emerald-50/70 inline-block px-2.5 py-1 rounded-lg">
-                            + المقبوضات والمبيعات
-                        </div>
-                    </div>
-
-                    <!-- بطاقة المصروفات -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-500">إجمالي المصروفات</p>
-                                <p id="total-expense" class="text-3xl font-extrabold text-rose-600 mt-2">0.00 ر.س</p>
-                            </div>
-                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
-                                📉
-                            </div>
-                        </div>
-                        <div class="mt-4 text-xs text-rose-600 font-medium bg-rose-50/70 inline-block px-2.5 py-1 rounded-lg">
-                            - المدفوعات والتشغيل
-                        </div>
-                    </div>
-
-                    <!-- بطاقة صافي الربح -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-500">صافي الربح</p>
-                                <p id="net-profit" class="text-3xl font-extrabold text-blue-600 mt-2">0.00 ر.س</p>
-                            </div>
-                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
-                                💰
-                            </div>
-                        </div>
-                        <div class="mt-4 text-xs text-blue-600 font-medium bg-blue-50/70 inline-block px-2.5 py-1 rounded-lg">
-                            = الإيرادات مطروحاً منها المصروفات
-                        </div>
-                    </div>
-                </div>
-
-                <!-- جدول أحدث العمليات -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-                        <h2 class="text-lg font-bold text-slate-800">أحدث العمليات المالية</h2>
-                        <button onclick="showTab('transactions')" class="text-sm text-blue-600 hover:text-blue-700 font-semibold">عرض الكل ←</button>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-500 text-xs uppercase">
-                                    <th class="py-4 px-6 font-bold">التاريخ</th>
-                                    <th class="py-4 px-6 font-bold">البيان / الوصف</th>
-                                    <th class="py-4 px-6 font-bold">التصنيف</th>
-                                    <th class="py-4 px-6 font-bold">النوع</th>
-                                    <th class="py-4 px-6 font-bold">المبلغ</th>
-                                    <th class="py-4 px-6 font-bold text-center">إجراء</th>
-                                </tr>
-                            </thead>
-                            <tbody id="transactions-table" class="divide-y divide-slate-100 text-sm"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. قسم القيود والفواتير الكامل -->
-            <section id="tab-transactions" class="tab-content p-8 hidden max-w-7xl mx-auto w-full">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-800">سجل القيود والفواتير الكامل</h2>
-                            <p class="text-slate-500 text-xs mt-1">جميع الحركات المالية المسجلة في النظام مرتبة من الأحدث للأقدم.</p>
-                        </div>
-                        <button onclick="clearAllData()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg border border-rose-200 transition">
-                            🗑️ مسح جميع البيانات
-                        </button>
-                    </div>
-                    <div class="overflow-x-auto">
