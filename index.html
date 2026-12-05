@@ -67,7 +67,6 @@
     <button class="btn" onclick="openModal()">+ إضافة قيد / فاتورة</button>
   </div>
 
-  <!-- 1. لوحة التحكم -->
   <div id="tab-dashboard">
     <div class="grid">
       <div class="card"><div style="color:var(--mut);font-size:13px;font-weight:700">إجمالي الإيرادات</div><div class="card-val" style="color:var(--grn)" id="tInc">0.00 ر.س</div><div style="font-size:12px;color:var(--grn)">+ المقبوضات والمبيعات</div></div>
@@ -80,7 +79,6 @@
     </div>
   </div>
 
-  <!-- 2. القيود والفواتير -->
   <div id="tab-transactions" class="hidden">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -91,7 +89,6 @@
     </div>
   </div>
 
-  <!-- 3. شجرة الحسابات -->
   <div id="tab-accounts" class="hidden">
     <div class="box">
       <h3>دليل وشجرة الحسابات المعتمدة</h3>
@@ -100,7 +97,6 @@
   </div>
 </main>
 
-<!-- نافذة إضافة قيد -->
 <div class="modal-bg" id="modal">
   <div class="modal">
     <h3 style="margin-bottom:15px">إضافة قيد / فاتورة جديدة</h3>
@@ -117,7 +113,6 @@
     </form>
   </div>
 </div>
-
 <script>
 const accounts = [
   { code:'4101', name:'إيرادات المبيعات', cat:'الإيرادات', type:'income' },
@@ -184,6 +179,41 @@ function delEntry(id) {
     render();
   }
 }
+
+function fmt(n) { return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ر.س'; }
+
+function render() {
+  let inc = 0, exp = 0;
+  data.forEach(x => x.type === 'income' ? inc += x.amt : exp += x.amt);
+  document.getElementById('tInc').textContent = fmt(inc);
+  document.getElementById('tExp').textContent = fmt(exp);
+  const net = document.getElementById('tNet');
+  net.textContent = fmt(inc - exp);
+  net.style.color = (inc - exp) >= 0 ? 'var(--pri)' : 'var(--red)';
+
+  const empty = '<tr><td colspan="7" style="text-align:center;color:var(--mut)">لا توجد بيانات مسجلة</td></tr>';
+  document.getElementById('tbRecent').innerHTML = data.slice(0,5).map(x => `<tr><td>${x.date}</td><td><b>${x.desc}</b></td><td>${x.acc}</td><td><span class="badge ${x.type==='income'?'inc':'exp'}">${x.type==='income'?'إيراد':'مصروف'}</span></td><td><b>${fmt(x.amt)}</b></td></tr>`).join('') || empty;
+  document.getElementById('tbAll').innerHTML = data.map((x,i) => `<tr><td>${data.length-i}</td><td>${x.date}</td><td><b>${x.desc}</b></td><td>${x.acc}</td><td><span class="badge ${x.type==='income'?'inc':'exp'}">${x.type==='income'?'إيراد':'مصروف'}</span></td><td><b>${fmt(x.amt)}</b></td><td><button class="del" onclick="delEntry(${x.id})">حذف</button></td></tr>`).join('') || empty;
+  document.getElementById('tbTree').innerHTML = accounts.map(a => {
+    const sum = data.filter(x => x.acc === a.name).reduce((s,x) => s + x.amt, 0);
+    return `<tr><td><b>${a.code}</b></td><td>${a.name}</td><td>${a.cat}</td><td><b>${fmt(sum)}</b></td></tr>`;
+  }).join('');
+}
+
+function exportCSV() {
+  if(!data.length) return alert('لا توجد بيانات للتصدير');
+  let csv = '\uFEFFالتاريخ,البيان,الحساب,النوع,المبلغ\n' + data.map(x => `${x.date},"${x.desc}","${x.acc}",${x.type==='income'?'إيراد':'مصروف'},${x.amt}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = 'محاسبي_برو.csv';
+  a.click();
+}
+
+render();
+</script>
+</body>
+</html>
+
 
 
 
