@@ -3,174 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إدارة حسابات الشركات</title>
+    <title>محاسبي برو | نظام إدارة حسابات الشركات</title>
     <script src="https://tailwindcss.com"></script>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; }
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800">
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
 
     <div class="flex h-screen overflow-hidden">
         <!-- القائمة الجانبية -->
-        <aside class="w-64 bg-slate-900 text-white flex flex-col">
-            <div class="p-6 text-2xl font-bold border-b border-slate-800 flex items-center gap-2">
-                <span>📊</span>
-                <span>محاسبي برو</span>
+        <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-10">
+            <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-xl shadow-lg">
+                    📊
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold tracking-wide block">محاسبي برو</span>
+                    <span class="text-xs text-slate-400">الإدارة المالية الذكية</span>
+                </div>
             </div>
+
             <nav class="flex-1 p-4 space-y-2">
-                <button onclick="showTab('dashboard')" class="w-full text-right px-4 py-3 rounded-lg bg-blue-600 font-semibold transition">لوحة التحكم</button>
-                <button onclick="showTab('transactions')" class="w-full text-right px-4 py-3 rounded-lg hover:bg-slate-800 transition">القيود والفواتير</button>
-                <button onclick="showTab('accounts')" class="w-full text-right px-4 py-3 rounded-lg hover:bg-slate-800 transition">شجرة الحسابات</button>
+                <button id="btn-dashboard" onclick="showTab('dashboard')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl bg-blue-600 text-white font-semibold shadow-md transition-all">
+                    <span>🏠</span> <span>لوحة التحكم</span>
+                </button>
+                <button id="btn-transactions" onclick="showTab('transactions')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <span>📑</span> <span>القيود والفواتير</span>
+                </button>
+                <button id="btn-accounts" onclick="showTab('accounts')" class="nav-btn w-full flex items-center gap-3 text-right px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <span>🌳</span> <span>شجرة الحسابات</span>
+                </button>
             </nav>
-            <div class="p-4 border-t border-slate-800 text-sm text-slate-400">
-                العملة: ريال سعودي (SAR)
+
+            <div class="p-4 m-4 rounded-xl bg-slate-800/60 border border-slate-700/50 text-xs text-slate-300 space-y-1">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">العملة المعتمدة:</span>
+                    <span class="font-bold text-emerald-400">ريال سعودي (SAR)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">حالة الحفظ:</span>
+                    <span class="text-blue-400">تلقائي محلي</span>
+                </div>
             </div>
         </aside>
 
         <!-- المحتوى الرئيسي -->
         <main class="flex-1 flex flex-col overflow-y-auto">
             <!-- الشريط العلوي -->
-            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
-                <h1 id="page-title" class="text-xl font-bold text-slate-800">لوحة التحكم المالية</h1>
-                <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold shadow transition">
-                    + إضافة قيد / فاتورة
+            <header class="bg-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200 px-8 py-4 flex justify-between items-center">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-slate-800">لوحة التحكم المالية</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">نظرة شاملة على التدفقات النقدية والأرباح</p>
+                </div>
+                <button onclick="openModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all transform hover:-translate-y-0.5">
+                    <span class="text-lg leading-none">+</span> <span>إضافة قيد / فاتورة</span>
                 </button>
             </header>
 
-            <!-- قسم لوحة التحكم -->
-            <section id="tab-dashboard" class="p-6 space-y-6">
+            <!-- 1. قسم لوحة التحكم -->
+            <section id="tab-dashboard" class="tab-content p-8 space-y-8 max-w-7xl mx-auto w-full">
                 <!-- بطاقات الملخص -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-emerald-500">
-                        <p class="text-sm text-gray-500">إجمالي الإيرادات</p>
-                        <p id="total-income" class="text-2xl font-bold text-emerald-600 mt-1">0.00 ر.س</p>
+                    <!-- بطاقة الإيرادات -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-500">إجمالي الإيرادات</p>
+                                <p id="total-income" class="text-3xl font-extrabold text-emerald-600 mt-2">0.00 ر.س</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                                📈
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs text-emerald-600 font-medium bg-emerald-50/70 inline-block px-2.5 py-1 rounded-lg">
+                            + المقبوضات والمبيعات
+                        </div>
                     </div>
-                    <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-rose-500">
-                        <p class="text-sm text-gray-500">إجمالي المصروفات</p>
-                        <p id="total-expense" class="text-2xl font-bold text-rose-600 mt-1">0.00 ر.س</p>
+
+                    <!-- بطاقة المصروفات -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-500">إجمالي المصروفات</p>
+                                <p id="total-expense" class="text-3xl font-extrabold text-rose-600 mt-2">0.00 ر.س</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+                                📉
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs text-rose-600 font-medium bg-rose-50/70 inline-block px-2.5 py-1 rounded-lg">
+                            - المدفوعات والتشغيل
+                        </div>
                     </div>
-                    <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-blue-500">
-                        <p class="text-sm text-gray-500">صافي الربح</p>
-                        <p id="net-profit" class="text-2xl font-bold text-blue-600 mt-1">0.00 ر.س</p>
+
+                    <!-- بطاقة صافي الربح -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-500">صافي الربح</p>
+                                <p id="net-profit" class="text-3xl font-extrabold text-blue-600 mt-2">0.00 ر.س</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
+                                💰
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs text-blue-600 font-medium bg-blue-50/70 inline-block px-2.5 py-1 rounded-lg">
+                            = الإيرادات مطروحاً منها المصروفات
+                        </div>
                     </div>
                 </div>
 
-                <!-- أحدث العمليات -->
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-bold mb-4">أحدث العمليات المالية</h2>
+                <!-- جدول أحدث العمليات -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-slate-800">أحدث العمليات المالية</h2>
+                        <button onclick="showTab('transactions')" class="text-sm text-blue-600 hover:text-blue-700 font-semibold">عرض الكل ←</button>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-right border-collapse">
                             <thead>
-                                <tr class="bg-gray-50 border-b text-gray-600 text-sm">
-                                    <th class="p-3">التاريخ</th>
-                                    <th class="p-3">البيان / الوصف</th>
-                                    <th class="p-3">التصنيف</th>
-                                    <th class="p-3">النوع</th>
-                                    <th class="p-3">المبلغ</th>
-                                    <th class="p-3">إجراء</th>
+                                <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-500 text-xs uppercase">
+                                    <th class="py-4 px-6 font-bold">التاريخ</th>
+                                    <th class="py-4 px-6 font-bold">البيان / الوصف</th>
+                                    <th class="py-4 px-6 font-bold">التصنيف</th>
+                                    <th class="py-4 px-6 font-bold">النوع</th>
+                                    <th class="py-4 px-6 font-bold">المبلغ</th>
+                                    <th class="py-4 px-6 font-bold text-center">إجراء</th>
                                 </tr>
                             </thead>
-                            <tbody id="transactions-table" class="divide-y text-sm">
-                                <!-- تضاف الصفوف هنا عبر JS -->
-                            </tbody>
+                            <tbody id="transactions-table" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- قسم القيود والفواتير -->
-            <section id="tab-transactions" class="p-6 hidden">
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-bold mb-4">سجل القيود والفواتير الكامل</h2>
-                    <p class="text-gray-500 text-sm mb-4">جميع الحركات المالية المسجلة في النظام.</p>
-                    <div id="full-transactions-list"></div>
-                </div>
-            </section>
-
-            <!-- قسم شجرة الحسابات -->
-            <section id="tab-accounts" class="p-6 hidden">
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-bold mb-4">دليل الحسابات الأساسي</h2>
-                    <ul class="space-y-3 text-sm">
-                        <li class="p-3 bg-gray-50 rounded font-bold">1000 - الأصول (النقدية، البنوك، العملاء)</li>
-                        <li class="p-3 bg-gray-50 rounded font-bold">2000 - الالتزامات (الموردون، الضرائب المستحقة)</li>
-                        <li class="p-3 bg-gray-50 rounded font-bold">3000 - حقوق الملكية (رأس المال، الأرباح المبقاة)</li>
-                        <li class="p-3 bg-gray-50 rounded font-bold">4000 - الإيرادات (مبيعات، خدمات)</li>
-                        <li class="p-3 bg-gray-50 rounded font-bold">5000 - المصروفات (رواتب، إيجارات، تشغيل)</li>
-                    </ul>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- نافذة إضافة عملية جديدة (Modal) -->
-    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-        <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
-            <h3 class="text-lg font-bold mb-4">إضافة حركة مالية جديدة</h3>
-            <form id="transaction-form" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold mb-1">نوع العملية</label>
-                    <select id="type" class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="income">إيراد (قبض / فاتورة مبيعات)</option>
-                        <option value="expense">مصروف (صرف / فاتورة مشتريات)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold mb-1">البيان / الوصف</label>
-                    <input type="text" id="desc" required placeholder="مثال: فاتورة مبيعات رقم 101" class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold mb-1">الحساب / التصنيف</label>
-                    <input type="text" id="category" required placeholder="مثال: مبيعات، رواتب، إيجار" class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold mb-1">المبلغ (ر.س)</label>
-                    <input type="number" id="amount" step="0.01" required placeholder="0.00" class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold mb-1">التاريخ</label>
-                    <input type="date" id="date" required class="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div class="flex justify-end gap-2 pt-4">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">إلغاء</button>
-                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">حفظ العملية</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        // تحميل البيانات من LocalStorage أو وضع بيانات تجريبية
-        let transactions = JSON.parse(localStorage.getItem('company_accounts')) || [
-            { id: 1, date: '2026-11-28', desc: 'فاتورة مبيعات - شركة الأفق', category: 'مبيعات', type: 'income', amount: 15000 },
-            { id: 2, date: '2026-11-29', desc: 'إيجار المكتب الرئيسي', category: 'إيجارات', type: 'expense', amount: 4500 }
-        ];
-
-        function saveAndRender() {
-            localStorage.setItem('company_accounts', JSON.stringify(transactions));
-            renderUI();
-        }
-
-        function renderUI() {
-            const tbody = document.getElementById('transactions-table');
-            tbody.innerHTML = '';
-
-            let income = 0;
-            let expense = 0;
-
-            transactions.forEach(t => {
-                if (t.type === 'income') income += parseFloat(t.amount);
-                else expense += parseFloat(t.amount);
-
-                const row = `
-                    <tr class="hover:bg-gray-50">
-                        <td class="p-3">${t.date}</td>
-                        <td class="p-3 font-semibold">${t.desc}</td>
-                        <td class="p-3"><span class="bg-gray-100 px-2 py-1 rounded text-xs">${t.category}</span></td>
-                        <td class="p-3">
-                            <span class="px-2 py-1 rounded text-xs font-semibold ${t.type === 'income' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-                                ${t.type === 'income' ? 'إيراد' : 'مصروف'}
-                            </span>
-                        </td>
+            <!-- 2. قسم القيود والفواتير الكامل -->
+            <section id="tab-transactions" class="tab-content p-8 hidden max-w-7xl mx-auto w-full">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">سجل القيود والفواتير الكامل</h2>
+                            <p class="text-slate-500 text-xs mt-1">جميع الحركات المالية المسجلة في النظام مرتبة من الأحدث للأقدم.</p>
+                        </div>
+                        <button onclick="clearAllData()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg border border-rose-200 transition">
+                            🗑️ مسح جميع البيانات
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
