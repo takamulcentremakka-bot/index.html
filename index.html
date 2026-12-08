@@ -28,21 +28,24 @@
   .card { background:#fff; padding:22px; border-radius:12px; border:1px solid var(--brd); }
   .card-val { font-size:24px; font-weight:800; margin:8px 0 4px; }
   .box { background:#fff; padding:22px; border-radius:12px; border:1px solid var(--brd); overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; margin-top:15px; min-width:600px; }
-  th, td { padding:12px; text-align:right; border-bottom:1px solid var(--brd); font-size:14px; }
-  th { background:#f8fafc; color:var(--mut); }
-  .badge { padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; margin-top:15px; min-width:850px; }
+  th, td { padding:12px; text-align:right; border-bottom:1px solid var(--brd); font-size:13px; vertical-align:middle; }
+  th { background:#f8fafc; color:var(--mut); font-weight:700; }
+  .badge { padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
   .inc { background:#d1fae5; color:#065f46; }
   .exp { background:#fee2e2; color:#991b1b; }
   .pay { background:#fef3c7; color:#92400e; }
-  .del { background:#fee2e2; color:var(--red); border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-weight:700; }
-  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; z-index:99; padding:15px; }
-  .modal { background:#fff; width:100%; max-width:450px; padding:25px; border-radius:12px; max-height:90vh; overflow-y:auto; }
-  .fg { margin-bottom:14px; }
-  .fg label { display:block; margin-bottom:5px; font-size:13px; font-weight:700; }
-  .fg input, .fg select { width:100%; padding:10px; border:1px solid var(--brd); border-radius:8px; font-size:14px; }
+  .del { background:#fee2e2; color:var(--red); border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:700; font-size:12px; }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.65); display:none; align-items:center; justify-content:center; z-index:999; padding:15px; }
+  .modal { background:#fff; width:100%; max-width:480px; padding:25px; border-radius:12px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,.2); }
+  .fg { margin-bottom:13px; }
+  .fg-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fg label { display:block; margin-bottom:5px; font-size:13px; font-weight:700; color:#334155; }
+  .fg input, .fg select { width:100%; padding:10px; border:1px solid var(--brd); border-radius:8px; font-size:14px; outline:none; }
+  .fg input:focus, .fg select:focus { border-color:var(--pri); }
   .hint { font-size:11px; color:var(--mut); margin-top:4px; }
   .hidden { display:none !important; }
+  .sub-info { font-size:11px; color:var(--mut); display:block; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -73,8 +76,8 @@
       <p id="pSub" style="color:var(--mut);font-size:13px">متابعة الإيرادات والمصروفات وأرصدة الموردين لحظياً</p>
     </div>
     <div class="header-actions">
-      <button class="btn btn-sup" onclick="openSupModal()">🚚 + إضافة مورد</button>
-      <button class="btn" onclick="openModal()">+ إضافة قيد / فاتورة</button>
+      <button type="button" class="btn btn-sup" onclick="openSupModal()">🚚 + إضافة مورد</button>
+      <button type="button" class="btn" onclick="openModal()">+ إضافة قيد / فاتورة</button>
     </div>
   </div>
 
@@ -117,7 +120,7 @@
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>سجل جميع القيود والفواتير</h3>
-        <button class="btn" style="background:#10b981" onclick="exportCSV()">📥 تصدير Excel</button>
+        <button type="button" class="btn" style="background:#10b981" onclick="exportCSV()">📥 تصدير Excel</button>
       </div>
       <table>
         <thead><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th><th>إجراء</th></tr></thead>
@@ -129,23 +132,24 @@
   <!-- تبويب الموردين -->
   <div id="tab-suppliers" class="hidden">
     <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <div>
-          <h3>دليل وأرصدة الموردين</h3>
-          <p style="font-size:12px;color:var(--mut);margin-top:3px">يتم تحديث الرصيد تلقائياً عند تسجيل فواتير الشراء الآجلة أو سندات السداد</p>
+          <h3>دليل وبيانات الموردين</h3>
+          <p style="font-size:12px;color:var(--mut);margin-top:3px">سجل متكامل ببيانات الموردين النظامية وأرصدتهم المرتبطة بالقيود</p>
         </div>
-        <button class="btn btn-sup" onclick="openSupModal()">+ مورد جديد</button>
+        <button type="button" class="btn btn-sup" onclick="openSupModal()">+ مورد جديد</button>
       </div>
       <table>
         <thead>
           <tr>
-            <th>اسم المورد / الشركة</th>
+            <th>اسم المورد / المنشأة</th>
+            <th>السجل التجاري</th>
             <th>الرقم الضريبي</th>
-            <th>رقم الجوال</th>
+            <th>العنوان الوطني</th>
             <th>رصيد افتتاحي</th>
             <th>إجمالي المشتريات</th>
-            <th>إجمالي المسدد</th>
-            <th>الرصيد المستحق الحالي</th>
+            <th>المسدد</th>
+            <th>الرصيد المستحق</th>
             <th>إجراء</th>
           </tr>
         </thead>
@@ -192,19 +196,7 @@
         <label>حالة السداد للمورد</label>
         <select id="fPayStatus">
           <option value="credit">آجل (يُضاف إلى رصيد المورد المستحق)</option>
-          <option value="cash">مدفوع فوراً (نقدي / تحويل بنكي)</option>
-        </select>
-      </div>
-      <div class="fg">
-        <label>البيان / الوصف</label>
-        <input type="text" id="fDesc" required placeholder="مثال: فاتورة مشتريات رقم 504">
-      </div>
-      <div class="fg">
-        <label>المبلغ (ر.س)</label>
-        <input type="number" id="fAmt" step="0.01" min="0.01" required placeholder="0.00">
-      </div>
-      <div class="fg">
-        <label>التاريخ</label>
+
 
 
 
