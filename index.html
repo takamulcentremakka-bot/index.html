@@ -1,197 +1,180 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>محاسبي برو | نظام إدارة حسابات وموردين</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root { --sb:#0f172a; --pri:#3b82f6; --bg:#f1f5f9; --txt:#1e293b; --mut:#64748b; --grn:#10b981; --red:#ef4444; --org:#f59e0b; --brd:#e2e8f0; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Tajawal',sans-serif; }
-    body { background:var(--bg); color:var(--txt); display:flex; min-height:100vh; }
-    .sidebar { width:250px; background:var(--sb); color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:20px; flex-shrink:0; }
-    .brand { display:flex; align-items:center; gap:10px; padding-bottom:20px; border-bottom:1px solid #1e293b; }
-    .brand-icon { background:var(--pri); width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; }
-    .nav-menu { list-style:none; margin-top:20px; display:flex; flex-direction:column; gap:8px; }
-    .nav-item { padding:12px 15px; border-radius:8px; cursor:pointer; color:#cbd5e1; transition:.2s; font-weight:500; }
-    .nav-item:hover { background:#1e293b; color:#fff; }
-    .nav-item.active { background:var(--pri); color:#fff; font-weight:700; }
-    .sb-footer { background:#1e293b; padding:12px; border-radius:8px; font-size:12px; color:#94a3b8; }
-    .sb-footer div { display:flex; justify-content:space-between; margin-bottom:4px; }
-    .main { flex:1; padding:30px; overflow-y:auto; }
-    .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px; }
-    .header-actions { display:flex; gap:10px; flex-wrap:wrap; }
-    .btn { background:var(--pri); color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
-    .btn:hover { opacity:.9; }
-    .btn-sup { background:#0f172a; border:1px solid #334155; }
-    .btn-cancel { background:#e2e8f0; color:#334155; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px; margin-bottom:25px; }
-    .card { background:#fff; padding:22px; border-radius:12px; border:1px solid var(--brd); }
-    .card-val { font-size:24px; font-weight:800; margin:8px 0 4px; }
-    .box { background:#fff; padding:22px; border-radius:12px; border:1px solid var(--brd); overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; margin-top:15px; min-width:850px; }
-    th, td { padding:12px; text-align:right; border-bottom:1px solid var(--brd); font-size:13px; vertical-align:middle; }
-    th { background:#f8fafc; color:var(--mut); font-weight:700; }
-    .badge { padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; }
-    .inc { background:#d1fae5; color:#065f46; }
-    .exp { background:#fee2e2; color:#991b1b; }
-    .pay { background:#fef3c7; color:#92400e; }
-    .del { background:#fee2e2; color:var(--red); border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:700; font-size:12px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.65); display:none; align-items:center; justify-content:center; z-index:999; padding:15px; }
-    .modal-bg.open { display:flex; }
-    .modal { background:#fff; width:100%; max-width:480px; padding:25px; border-radius:12px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 25px -5px rgba(0,0,0,.2); }
-    .fg { margin-bottom:13px; }
-    .fg-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .fg label { display:block; margin-bottom:5px; font-size:13px; font-weight:700; color:#334155; }
-    .fg input, .fg select { width:100%; padding:10px; border:1px solid var(--brd); border-radius:8px; font-size:14px; outline:none; }
-    .fg input:focus, .fg select:focus { border-color:var(--pri); }
-    .hint { font-size:11px; color:var(--mut); margin-top:4px; }
-    .hidden { display:none !important; }
-    .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبي برو</title>
+<style>
+:root{--sb:#0f172a;--pri:#3b82f6;--bg:#f1f5f9;--txt:#1e293b;--mut:#64748b;--grn:#10b981;--red:#ef4444;--org:#f59e0b;--brd:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+.sb{width:240px;background:var(--sb);color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0}
+.nav{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.nav li{padding:12px;border-radius:8px;cursor:pointer;color:#cbd5e1}
+.nav li.active,.nav li:hover{background:var(--pri);color:#fff;font-weight:700}
+.main{flex:1;padding:25px;overflow-x:auto}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.btn{background:var(--pri);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn-dark{background:#0f172a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}
+.card,.box{background:#fff;padding:20px;border-radius:12px;border:1px solid var(--brd)}
+.val{font-size:22px;font-weight:800;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:12px;min-width:650px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--brd);font-size:13px}
+th{background:#f8fafc;color:var(--mut)}
+.hide{display:none!important}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99;padding:15px}
+.mbg.show{display:flex}
+.mdl{background:#fff;width:100%;max-width:440px;padding:22px;border-radius:12px}
+.fg{margin-bottom:12px}
+.fg label{display:block;margin-bottom:4px;font-size:13px;font-weight:700}
+.fg input,.fg select{width:100%;padding:9px;border:1px solid var(--brd);border-radius:8px}
+.del{background:#fee2e2;color:var(--red);border:none;padding:4px 8px;border-radius:5px;cursor:pointer}
+</style>
 </head>
 <body>
 
-<aside class="sidebar">
+<aside class="sb">
   <div>
-    <div class="brand">
-      <div class="brand-icon">📊</div>
-      <div><h2 style="font-size:17px">محاسبي برو</h2><p style="font-size:11px;color:#94a3b8">الإدارة المالية الذكية</p></div>
-    </div>
-    <ul class="nav-menu">
-      <li class="nav-item active" data-tab="dashboard">🏠 لوحة التحكم</li>
-      <li class="nav-item" data-tab="transactions">📄 القيود والفواتير</li>
-      <li class="nav-item" data-tab="suppliers">🚚 الموردين والأرصدة</li>
-      <li class="nav-item" data-tab="accounts">🌳 شجرة الحسابات</li>
+    <h3>📊 محاسبي برو</h3>
+    <ul class="nav" id="menu">
+      <li class="active" data-t="dash">🏠 لوحة التحكم</li>
+      <li data-t="trans">📄 القيود والفواتير</li>
+      <li data-t="sups">🚚 الموردين والأرصدة</li>
+      <li data-t="accs">🌳 شجرة الحسابات</li>
     </ul>
   </div>
-  <div class="sb-footer">
-    <div><span>العملة:</span><span style="color:#38bdf8">ريال سعودي (SAR)</span></div>
-    <div><span>الحفظ:</span><span style="color:#38bdf8">تلقائي في المتصفح</span></div>
-  </div>
+  <div style="font-size:12px;color:#94a3b8">العملة: ريال سعودي (SAR)</div>
 </aside>
 
 <main class="main">
-  <div class="header">
+  <div class="hdr">
+    <h2 id="title">لوحة التحكم المالية</h2>
     <div>
-      <h1 id="pTitle" style="font-size:22px">لوحة التحكم المالية</h1>
-      <p id="pSub" style="color:var(--mut);font-size:13px">متابعة الإيرادات والمصروفات وأرصدة الموردين لحظياً</p>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="btn btn-sup" id="btnOpenSup">🚚 + إضافة مورد</button>
-      <button type="button" class="btn" id="btnOpenEntry">+ إضافة قيد / فاتورة</button>
+      <button type="button" class="btn btn-dark" id="openSup">+ إضافة مورد</button>
+      <button type="button" class="btn" id="openEnt">+ إضافة قيد / فاتورة</button>
     </div>
   </div>
 
-  <!-- لوحة التحكم -->
-  <div id="tab-dashboard" class="tab-content">
+  <div id="dash" class="tab">
     <div class="grid">
-      <div class="card">
-        <div style="color:var(--mut);font-size:13px;font-weight:700">إجمالي الإيرادات</div>
-        <div class="card-val" style="color:var(--grn)" id="tInc">0.00 ر.س</div>
-        <div style="font-size:12px;color:var(--grn)">+ المقبوضات والمبيعات</div>
-      </div>
-      <div class="card">
-        <div style="color:var(--mut);font-size:13px;font-weight:700">إجمالي المصروفات</div>
-        <div class="card-val" style="color:var(--red)" id="tExp">0.00 ر.س</div>
-        <div style="font-size:12px;color:var(--red)">- المشتريات والتشغيل</div>
-      </div>
-      <div class="card">
-        <div style="color:var(--mut);font-size:13px;font-weight:700">صافي الربح</div>
-        <div class="card-val" style="color:var(--pri)" id="tNet">0.00 ر.س</div>
-        <div style="font-size:12px;color:var(--mut)">الإيرادات مطروحاً منها المصروفات</div>
-      </div>
-      <div class="card">
-        <div style="color:var(--mut);font-size:13px;font-weight:700">مستحقات الموردين (الذمم الدائنة)</div>
-        <div class="card-val" style="color:var(--org)" id="tSup">0.00 ر.س</div>
-        <div style="font-size:12px;color:var(--org)" id="tSupCount">0 موردين مسجلين</div>
-      </div>
+      <div class="card"><div>إجمالي الإيرادات</div><div class="val" style="color:var(--grn)" id="kInc">0.00 ر.س</div></div>
+      <div class="card"><div>إجمالي المصروفات</div><div class="val" style="color:var(--red)" id="kExp">0.00 ر.س</div></div>
+      <div class="card"><div>صافي الربح</div><div class="val" style="color:var(--pri)" id="kNet">0.00 ر.س</div></div>
+      <div class="card"><div>مستحقات الموردين</div><div class="val" style="color:var(--org)" id="kSup">0.00 ر.س</div></div>
     </div>
+    <div class="box"><h3>أحدث العمليات</h3><table><thead><tr><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody id="tbRec"></tbody></table></div>
+  </div>
+
+  <div id="trans" class="tab hide">
     <div class="box">
-      <h3>أحدث العمليات المالية</h3>
-      <table>
-        <thead><tr><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th></tr></thead>
-        <tbody id="tbRecent"></tbody>
-      </table>
+      <div class="hdr"><h3>جميع القيود والفواتير</h3><button type="button" class="btn" style="background:var(--grn)" id="expCsv">📥 تصدير Excel</button></div>
+      <table><thead><tr><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th><th>حذف</th></tr></thead><tbody id="tbAll"></tbody></table>
     </div>
   </div>
 
-  <!-- القيود والفواتير -->
-  <div id="tab-transactions" class="tab-content hidden">
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3>سجل جميع القيود والفواتير</h3>
-        <button type="button" class="btn" style="background:#10b981" id="btnExport">📥 تصدير Excel</button>
-      </div>
-      <table>
-        <thead><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th><th>إجراء</th></tr></thead>
-        <tbody id="tbAll"></tbody>
-      </table>
-    </div>
+  <div id="sups" class="tab hide">
+    <div class="box"><h3>سجل الموردين والأرصدة</h3><table><thead><tr><th>المورد</th><th>السجل التجاري</th><th>الرقم الضريبي</th><th>افتتاحي</th><th>المشتريات</th><th>المسدد</th><th>المستحق</th><th>حذف</th></tr></thead><tbody id="tbSup"></tbody></table></div>
   </div>
 
-  <!-- الموردين -->
-  <div id="tab-suppliers" class="tab-content hidden">
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div>
-          <h3>دليل وبيانات الموردين</h3>
-          <p style="font-size:12px;color:var(--mut);margin-top:3px">سجل متكامل ببيانات الموردين النظامية وأرصدتهم المرتبطة بالقيود</p>
-        </div>
-        <button type="button" class="btn btn-sup" id="btnOpenSup2">+ مورد جديد</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>اسم المورد / المنشأة</th>
-            <th>السجل التجاري</th>
-            <th>الرقم الضريبي</th>
-            <th>العنوان الوطني</th>
-            <th>رصيد افتتاحي</th>
-            <th>إجمالي المشتريات</th>
-            <th>المسدد</th>
-            <th>الرصيد المستحق</th>
-            <th>إجراء</th>
-          </tr>
-        </thead>
-        <tbody id="tbSuppliers"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- شجرة الحسابات -->
-  <div id="tab-accounts" class="tab-content hidden">
-    <div class="box">
-      <h3>دليل وشجرة الحسابات المعتمدة</h3>
-      <table>
-        <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>التصنيف</th><th>الرصيد الحالي</th></tr></thead>
-        <tbody id="tbTree"></tbody>
-      </table>
-    </div>
+  <div id="accs" class="tab hide">
+    <div class="box"><h3>شجرة الحسابات</h3><table><thead><tr><th>الرمز</th><th>اسم الحساب</th><th>التصنيف</th><th>الرصيد</th></tr></thead><tbody id="tbAcc"></tbody></table></div>
   </div>
 </main>
 
-<!-- نافذة إضافة قيد -->
-<div class="modal-bg" id="modal">
-  <div class="modal">
-    <h3 style="margin-bottom:15px">إضافة قيد / فاتورة جديدة</h3>
-    <form id="formEntry">
-      <div class="fg">
-        <label>نوع العملية</label>
-        <select id="fType">
-          <option value="income">إيراد (مبيعات / مقبوضات)</option>
-          <option value="expense">مصروف (مشتريات / تشغيل)</option>
-          <option value="sup_payment">سداد دفعة لمورد (سند صرف)</option>
-        </select>
-      </div>
-      <div class="fg" id="fgAcc">
-        <label>الحساب</label>
-        <select id="fAcc"></select>
-      </div>
-      <div class="fg hidden" id="fgSup">
-        <label>المورد المرتبط بالعملية</label>
-        <select id="fSup"></select>
-        <div class="hint">اختر المورد لربط الفاتورة أو السداد برصيده مباشرة</div>
-      </div>
+<div class="mbg" id="mEnt">
+  <div class="mdl">
+    <h3 style="margin-bottom:12px">إضافة قيد / فاتورة</h3>
+    <form id="fEnt">
+      <div class="fg"><label>النوع</label><select id="eType"><option value="inc">إيراد</option><option value="exp">مصروف</option><option value="pay">سداد لمورد</option></select></div>
+      <div class="fg" id="gAcc"><label>الحساب</label><select id="eAcc"></select></div>
+      <div class="fg hide" id="gSup"><label>المورد</label><select id="eSup"></select></div>
+      <div class="fg hide" id="gSt"><label>حالة السداد</label><select id="eSt"><option value="credit">آجل (يُضاف لرصيد المورد)</option><option value="cash">نقدي (مدفوع فوراً)</option></select></div>
+      <div class="fg"><label>التاريخ</label><input type="date" id="eDate" required></div>
+      <div class="fg"><label>المبلغ (ر.س)</label><input type="number" step="0.01" id="eAmt" required></div>
+      <div class="fg"><label>البيان</label><input type="text" id="eDesc" required></div>
+      <button type="submit" class="btn">حفظ</button> <button type="button" class="btn btn-dark" id="cEnt">إلغاء</button>
+    </form>
+  </div>
+</div>
+
+<div class="mbg" id="mSup">
+  <div class="mdl">
+    <h3 style="margin-bottom:12px">إضافة مورد جديد</h3>
+    <form id="fSup">
+      <div class="fg"><label>اسم المورد *</label><input type="text" id="sName" required></div>
+      <div class="fg"><label>السجل التجاري</label><input type="text" id="sCr"></div>
+      <div class="fg"><label>الرقم الضريبي</label><input type="text" id="sVat"></div>
+      <div class="fg"><label>رصيد افتتاحي (ر.س)</label><input type="number" step="0.01" id="sOpen" value="0"></div>
+      <button type="submit" class="btn">حفظ</button> <button type="button" class="btn btn-dark" id="cSup">إلغاء</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const ACCS=[{c:'4101',n:'إيرادات المبيعات',t:'inc'},{c:'4102',n:'إيرادات خدمات',t:'inc'},{c:'5101',n:'مشتريات بضاعة',t:'exp'},{c:'5102',n:'إيجارات ومرافق',t:'exp'},{c:'5103',n:'رواتب وأجور',t:'exp'},{c:'5104',n:'مصروفات تشغيلية',t:'exp'}];
+let sups=JSON.parse(localStorage.getItem('s_db')||'[]');
+let ents=JSON.parse(localStorage.getItem('e_db')||'[]');
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';
+
+$('menu').onclick=e=>{
+  const li=e.target.closest('li'); if(!li)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide'));
+  $(li.dataset.t).classList.remove('hide');
+  document.querySelectorAll('#menu li').forEach(x=>x.classList.remove('active'));
+  li.classList.add('active');
+  $('title').textContent=li.textContent.slice(2);
+};
+
+$('openSup').onclick=()=>$('mSup').classList.add('show');
+$('cSup').onclick=()=>$('mSup').classList.remove('show');
+$('cEnt').onclick=()=>$('mEnt').classList.remove('show');
+
+$('openEnt').onclick=()=>{
+  $('eDate').valueAsDate=new Date(); $('eAmt').value=''; $('eDesc').value=''; $('eType').value='inc';
+  $('eSup').innerHTML='<option value="">-- بدون مورد --</option>'+sups.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  updType(); $('mEnt').classList.add('show');
+};
+
+function updType(){
+  const t=$('eType').value;
+  $('gAcc').classList.toggle('hide',t==='pay');
+  $('gSup').classList.toggle('hide',t==='inc');
+  $('gSt').classList.toggle('hide',t!=='exp');
+  $('eAcc').innerHTML=ACCS.filter(a=>a.t===t).map(a=>`<option value="${a.c}">${a.c} - ${a.n}</option>`).join('');
+}
+$('eType').onchange=updType;
+
+$('fSup').onsubmit=e=>{
+  e.preventDefault();
+  sups.push({id:''+Date.now(),name:$('sName').value,cr:$('sCr').value||'-',vat:$('sVat').value||'-',open:+$('sOpen').value||0});
+  $('fSup').reset(); $('mSup').classList.remove('show'); save();
+};
+
+$('fEnt').onsubmit=e=>{
+  e.preventDefault();
+  const t=$('eType').value, sid=$('eSup').value;
+  if(t==='pay'&&!sid)return alert('اختر المورد أولاً');
+  const ac=t==='pay'?'2101':$('eAcc').value;
+  const ao=ACCS.find(a=>a.c===ac);
+  ents.unshift({id:''+Date.now(),t,ac,an:t==='pay'?'2101 - سداد مورد':ao.c+' - '+ao.n,sid:t==='inc'?'':sid,st:t==='exp'?$('eSt').value:'',d:$('eDate').value,amt:+$('eAmt').value,desc:$('eDesc').value});
+  $('mEnt').classList.remove('show'); save();
+};
+
+function save(){localStorage.setItem('s_db',JSON.stringify(sups));localStorage.setItem('e_db',JSON.stringify(ents));draw();}
+
+function draw(){
+  let inc=0,exp=0,dueAll=0;
+  ents.forEach(x=>{if(x.t==='inc')inc+=x.amt;if(x.t==='exp')exp+=x.amt;});
+  $('tbSup').innerHTML=sups.map(s=>{
+    let pur=0,paid=0;
+    ents.forEach(x=>{if(x.sid===s.id){if(x.t==='exp'){pur+=x.amt;if(x.st==='cash')paid+=x.amt;}if(x.t==='pay')paid+=x.amt;}});
+    const due=s.open+pur-paid; dueAll+=due;
+    return `<tr><td><b>${s.name}</b></td><td>${s.cr}</td><td>${s.vat}</td><td>${fmt(s.open)}</td><td>${fmt(pur)}</td><td>${fmt(paid)}</td><td><b>${fmt(due)}</b></td><td><button class="del" onclick="delS('${s.id}')">حذف</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8">لا يوجد موردون</td></tr>';
+
+  $('kInc').textContent=fmt(inc); $('kExp').textContent=fmt(exp); $('kNet').textContent=fmt(inc-exp); $('kSup').textContent=fmt(dueAll);
+
+  const row=(x,btn)=>{
+    const s=sups.find(i=>i.id===x.sid),lbl=x.t==='inc'?'إيراد':x.t==='exp'?`مصروف (${x.st==='cash'?'نقدي':'آجل'})`:'سداد مورد';
