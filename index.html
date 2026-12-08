@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>محاسبي برو | نظام إدارة حسابات وموردين</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root { --sb:#0f172a; --pri:#3b82f6; --bg:#f1f5f9; --txt:#1e293b; --mut:#64748b; --grn:#10b981; --red:#ef4444; --org:#f59e0b; --brd:#e2e8f0; }
@@ -59,10 +61,10 @@
       <div><h2 style="font-size:17px">محاسبي برو</h2><p style="font-size:11px;color:#94a3b8">الإدارة المالية الذكية</p></div>
     </div>
     <ul class="nav-menu">
-      <li class="nav-item active" onclick="goTab('dashboard', this)">🏠 لوحة التحكم</li>
-      <li class="nav-item" onclick="goTab('transactions', this)">📄 القيود والفواتير</li>
-      <li class="nav-item" onclick="goTab('suppliers', this)">🚚 الموردين والأرصدة</li>
-      <li class="nav-item" onclick="goTab('accounts', this)">🌳 شجرة الحسابات</li>
+      <li class="nav-item active" data-tab="dashboard">🏠 لوحة التحكم</li>
+      <li class="nav-item" data-tab="transactions">📄 القيود والفواتير</li>
+      <li class="nav-item" data-tab="suppliers">🚚 الموردين والأرصدة</li>
+      <li class="nav-item" data-tab="accounts">🌳 شجرة الحسابات</li>
     </ul>
   </div>
   <div class="sb-footer">
@@ -78,12 +80,12 @@
       <p id="pSub" style="color:var(--mut);font-size:13px">متابعة الإيرادات والمصروفات وأرصدة الموردين لحظياً</p>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-sup" onclick="openSupModal()">🚚 + إضافة مورد</button>
-      <button type="button" class="btn" onclick="openModal()">+ إضافة قيد / فاتورة</button>
+      <button type="button" class="btn btn-sup" id="btnOpenSup">🚚 + إضافة مورد</button>
+      <button type="button" class="btn" id="btnOpenEntry">+ إضافة قيد / فاتورة</button>
     </div>
   </div>
 
-  <!-- تبويب لوحة التحكم -->
+  <!-- لوحة التحكم -->
   <div id="tab-dashboard" class="tab-content">
     <div class="grid">
       <div class="card">
@@ -116,12 +118,12 @@
     </div>
   </div>
 
-  <!-- تبويب القيود والفواتير -->
+  <!-- القيود والفواتير -->
   <div id="tab-transactions" class="tab-content hidden">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>سجل جميع القيود والفواتير</h3>
-        <button type="button" class="btn" style="background:#10b981" onclick="exportCSV()">📥 تصدير Excel</button>
+        <button type="button" class="btn" style="background:#10b981" id="btnExport">📥 تصدير Excel</button>
       </div>
       <table>
         <thead><tr><th>#</th><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>المورد</th><th>النوع</th><th>المبلغ</th><th>إجراء</th></tr></thead>
@@ -130,7 +132,7 @@
     </div>
   </div>
 
-  <!-- تبويب الموردين -->
+  <!-- الموردين -->
   <div id="tab-suppliers" class="tab-content hidden">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -138,7 +140,7 @@
           <h3>دليل وبيانات الموردين</h3>
           <p style="font-size:12px;color:var(--mut);margin-top:3px">سجل متكامل ببيانات الموردين النظامية وأرصدتهم المرتبطة بالقيود</p>
         </div>
-        <button type="button" class="btn btn-sup" onclick="openSupModal()">+ مورد جديد</button>
+        <button type="button" class="btn btn-sup" id="btnOpenSup2">+ مورد جديد</button>
       </div>
       <table>
         <thead>
@@ -159,7 +161,7 @@
     </div>
   </div>
 
-  <!-- تبويب شجرة الحسابات -->
+  <!-- شجرة الحسابات -->
   <div id="tab-accounts" class="tab-content hidden">
     <div class="box">
       <h3>دليل وشجرة الحسابات المعتمدة</h3>
@@ -171,14 +173,14 @@
   </div>
 </main>
 
-<!-- نافذة إضافة قيد / فاتورة -->
+<!-- نافذة إضافة قيد -->
 <div class="modal-bg" id="modal">
   <div class="modal">
     <h3 style="margin-bottom:15px">إضافة قيد / فاتورة جديدة</h3>
-    <form onsubmit="saveEntry(event)">
+    <form id="formEntry">
       <div class="fg">
         <label>نوع العملية</label>
-        <select id="fType" onchange="onTypeChange()">
+        <select id="fType">
           <option value="income">إيراد (مبيعات / مقبوضات)</option>
           <option value="expense">مصروف (مشتريات / تشغيل)</option>
           <option value="sup_payment">سداد دفعة لمورد (سند صرف)</option>
