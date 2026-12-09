@@ -85,7 +85,7 @@ const host = 'https://' + ['w'+'w'+'w', 'gstatic', 'com'].join('.') + '/firebase
 const fbApp = await import(host + 'firebase-app.js');
 const fbDb = await import(host + 'firebase-firestore.js');
 ({ setDoc, deleteDoc, doc } = fbDb);
-const app = fbApp.initializeApp({ apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg", authDomain: "https://firebaseapp.com", projectId: "index-ba854", storageBucket: "index-ba854.firebasestorage.app", messagingSenderId: "463739379318", appId: "1:463739379318:web:99327cc8df90b56c3b4957" });
+const app = fbApp.initializeApp({ apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg", authDomain: "index-ba854" + ".firebaseapp.com", projectId: "index-ba854", storageBucket: "index-ba854" + ".firebasestorage.app", messagingSenderId: "463739379318", appId: "1:463739379318:web:99327cc8df90b56c3b4957" });
 db = fbDb.getFirestore(app);
 
 fbDb.onSnapshot(fbDb.collection(db, "suppliers"), s => { sups = s.docs.map(d=>d.data()); $('sync').textContent = 'متزامن سحابياً ✓'; render(); }, e => $('sync').textContent = 'خطأ: '+e.code);
