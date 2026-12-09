@@ -15,7 +15,7 @@ body{background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
 .main{flex:1;padding:25px;overflow-x:auto}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
 .btn{background:var(--pri);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
-.btn:disabled{opacity:0.6;cursor:not-allowed}
+.btn:disabled{opacity:.6}
 .btn-dark{background:#0f172a}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-bottom:20px}
 .card,.box{background:#fff;padding:20px;border-radius:12px;border:1px solid var(--brd)}
@@ -49,14 +49,8 @@ th{background:#f8fafc;color:var(--mut)}
 </aside>
 <main class="main">
   <div class="hdr">
-    <div style="display:flex;align-items:center;gap:12px">
-      <h2 id="title">لوحة التحكم</h2>
-      <span class="status" id="syncStatus">جاري المزامنة...</span>
-    </div>
-    <div>
-      <button type="button" class="btn btn-dark" id="openSup">+ إضافة مورد</button>
-      <button type="button" class="btn" id="openEnt">+ إضافة قيد</button>
-    </div>
+    <div style="display:flex;align-items:center;gap:12px"><h2 id="title">لوحة التحكم</h2><span class="status" id="sync">جاري الاتصال...</span></div>
+    <div><button type="button" class="btn btn-dark" id="openSup">+ إضافة مورد</button> <button type="button" class="btn" id="openEnt">+ إضافة قيد</button></div>
   </div>
   <div id="dash" class="tab">
     <div class="grid">
@@ -71,92 +65,49 @@ th{background:#f8fafc;color:var(--mut)}
   <div id="sups" class="tab hide"><div class="box"><h3>سجل الموردين</h3><table><thead><tr><th>المورد</th><th>السجل</th><th>الضريبي</th><th>افتتاحي</th><th>المشتريات</th><th>المسدد</th><th>المستحق</th><th>حذف</th></tr></thead><tbody id="tbSup"></tbody></table></div></div>
   <div id="accs" class="tab hide"><div class="box"><h3>شجرة الحسابات</h3><table><thead><tr><th>الرمز</th><th>الحساب</th><th>التصنيف</th><th>الرصيد</th></tr></thead><tbody id="tbAcc"></tbody></table></div></div>
 </main>
-
-<div class="mbg" id="mEnt"><div class="mdl"><h3>إضافة قيد</h3><form id="fEnt"><div class="fg"><label>النوع</label><select id="eType"><option value="inc">إيراد</option><option value="exp">مصروف</option><option value="pay">سداد لمورد</option></select></div><div class="fg" id="gAcc"><label>الحساب</label><select id="eAcc"></select></div><div class="fg hide" id="gSup"><label>المورد</label><select id="eSup"></select></div><div class="fg hide" id="gSt"><label>السداد</label><select id="eSt"><option value="credit">آجل</option><option value="cash">نقدي</option></select></div><div class="fg"><label>التاريخ</label><input type="date" id="eDate" required></div><div class="fg"><label>المبلغ</label><input type="number" step="0.01" id="eAmt" required></div><div class="fg"><label>البيان</label><input type="text" id="eDesc" required></div><button type="submit" class="btn" id="btnSaveEnt">حفظ</button> <button type="button" class="btn btn-dark" id="cEnt">إلغاء</button></form></div></div>
-
-<div class="mbg" id="mSup"><div class="mdl"><h3>إضافة مورد</h3><form id="fSup"><div class="fg"><label>الاسم *</label><input type="text" id="sName" required></div><div class="fg"><label>السجل التجاري</label><input type="text" id="sCr"></div><div class="fg"><label>الرقم الضريبي</label><input type="text" id="sVat"></div><div class="fg"><label>رصيد افتتاحي</label><input type="number" step="0.01" id="sOpen" value="0"></div><button type="submit" class="btn" id="btnSaveSup">حفظ</button> <button type="button" class="btn btn-dark" id="cSup">إلغاء</button></form></div></div>
-
+<div class="mbg" id="mEnt"><div class="mdl"><h3>إضافة قيد</h3><form id="fEnt"><div class="fg"><label>النوع</label><select id="eType"><option value="inc">إيراد</option><option value="exp">مصروف</option><option value="pay">سداد لمورد</option></select></div><div class="fg" id="gAcc"><label>الحساب</label><select id="eAcc"></select></div><div class="fg hide" id="gSup"><label>المورد</label><select id="eSup"></select></div><div class="fg hide" id="gSt"><label>السداد</label><select id="eSt"><option value="credit">آجل</option><option value="cash">نقدي</option></select></div><div class="fg"><label>التاريخ</label><input type="date" id="eDate" required></div><div class="fg"><label>المبلغ</label><input type="number" step="0.01" id="eAmt" required></div><div class="fg"><label>البيان</label><input type="text" id="eDesc" required></div><button type="submit" class="btn" id="bEnt">حفظ</button> <button type="button" class="btn btn-dark" id="cEnt">إلغاء</button></form></div></div>
+<div class="mbg" id="mSup"><div class="mdl"><h3>إضافة مورد</h3><form id="fSup"><div class="fg"><label>الاسم *</label><input type="text" id="sName" required></div><div class="fg"><label>السجل التجاري</label><input type="text" id="sCr"></div><div class="fg"><label>الرقم الضريبي</label><input type="text" id="sVat"></div><div class="fg"><label>رصيد افتتاحي</label><input type="number" step="0.01" id="sOpen" value="0"></div><button type="submit" class="btn" id="bSup">حفظ</button> <button type="button" class="btn btn-dark" id="cSup">إلغاء</button></form></div></div>
 <script type="module">
-const cdn = ['https://gstatic.com', 'firebasejs', '11.0.1'].join('/');
-const { initializeApp } = await import(`${cdn}/firebase-app.js`);
-const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } = await import(`${cdn}/firebase-firestore.js`);
-
-const firebaseConfig = {
-  apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg",
-  authDomain: ["index-ba854", "firebaseapp.com"].join('.'),
-  projectId: "index-ba854",
-  storageBucket: ["index-ba854", "firebasestorage.app"].join('.'),
-  messagingSenderId: "463739379318",
-  appId: "1:463739379318:web:99327cc8df90b56c3b4957",
-  measurementId: "G-ZEXH6H2NYQ"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const ACCS = [{c:'4101',n:'مبيعات',t:'inc'},{c:'4102',n:'خدمات',t:'inc'},{c:'5101',n:'مشتريات',t:'exp'},{c:'5102',n:'إيجارات',t:'exp'},{c:'5103',n:'رواتب',t:'exp'},{c:'5104',n:'تشغيلية',t:'exp'}];
-let sups = [], ents = [];
 const $ = id => document.getElementById(id);
-const fmt = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ر.س';
+const fmt = n => Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';
+const ACCS = [{c:'4101',n:'مبيعات',t:'inc'},{c:'4102',n:'خدمات',t:'inc'},{c:'5101',n:'مشتريات',t:'exp'},{c:'5102',n:'إيجارات',t:'exp'},{c:'5103',n:'رواتب',t:'exp'},{c:'5104',n:'تشغيلية',t:'exp'}];
+let sups = [], ents = [], db, setDoc, deleteDoc, doc;
 
-$('menu').onclick = e => {
-  const li = e.target.closest('li');
-  if(!li) return;
-  document.querySelectorAll('.tab').forEach(x => x.classList.add('hide'));
-  $(li.dataset.t).classList.remove('hide');
-  document.querySelectorAll('#menu li').forEach(x => x.classList.remove('active'));
-  li.classList.add('active');
-  $('title').textContent = li.textContent.slice(2);
-};
-
+$('menu').onclick = e => { const li = e.target.closest('li'); if(!li) return; document.querySelectorAll('.tab').forEach(x=>x.classList.add('hide')); $(li.dataset.t).classList.remove('hide'); document.querySelectorAll('#menu li').forEach(x=>x.classList.remove('active')); li.classList.add('active'); $('title').textContent = li.textContent.slice(2); };
 $('openSup').onclick = () => $('mSup').classList.add('show');
 $('cSup').onclick = () => $('mSup').classList.remove('show');
 $('cEnt').onclick = () => $('mEnt').classList.remove('show');
-
-$('openEnt').onclick = () => {
-  $('eDate').valueAsDate = new Date();
-  $('eAmt').value = '';
-  $('eDesc').value = '';
-  $('eType').value = 'inc';
-  $('eSup').innerHTML = '<option value="">-- بدون --</option>' + sups.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-  upd();
-  $('mEnt').classList.add('show');
-};
-
-function upd() {
-  const t = $('eType').value;
-  $('gAcc').classList.toggle('hide', t === 'pay');
-  $('gSup').classList.toggle('hide', t === 'inc');
-  $('gSt').classList.toggle('hide', t !== 'exp');
-  $('eAcc').innerHTML = ACCS.filter(a => a.t === t).map(a => `<option value="${a.c}">${a.c} - ${a.n}</option>`).join('');
-}
+$('openEnt').onclick = () => { $('eDate').valueAsDate = new Date(); $('eAmt').value = ''; $('eDesc').value = ''; $('eType').value = 'inc'; $('eSup').innerHTML = '<option value="">-- بدون --</option>'+sups.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''); upd(); $('mEnt').classList.add('show'); };
+function upd() { const t = $('eType').value; $('gAcc').classList.toggle('hide',t==='pay'); $('gSup').classList.toggle('hide',t==='inc'); $('gSt').classList.toggle('hide',t!=='exp'); $('eAcc').innerHTML = ACCS.filter(a=>a.t===t).map(a=>`<option value="${a.c}">${a.c} - ${a.n}</option>`).join(''); }
 $('eType').onchange = upd;
 
-onSnapshot(collection(db, "suppliers"), snap => {
-  sups = snap.docs.map(d => d.data());
-  $('syncStatus').textContent = 'متزامن سحابياً ✓';
-  render();
-}, err => { $('syncStatus').textContent = 'خطأ اتصال'; console.error(err); });
+const host = 'https://' + ['w'+'w'+'w', 'gstatic', 'com'].join('.') + '/firebasejs/11.0.1/';
+const fbApp = await import(host + 'firebase-app.js');
+const fbDb = await import(host + 'firebase-firestore.js');
+({ setDoc, deleteDoc, doc } = fbDb);
+const app = fbApp.initializeApp({ apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg", authDomain: "https://firebaseapp.com", projectId: "index-ba854", storageBucket: "index-ba854.firebasestorage.app", messagingSenderId: "463739379318", appId: "1:463739379318:web:99327cc8df90b56c3b4957" });
+db = fbDb.getFirestore(app);
 
-onSnapshot(collection(db, "entries"), snap => {
-  ents = snap.docs.map(d => d.data()).sort((a, b) => Number(b.id) - Number(a.id));
-  $('syncStatus').textContent = 'متزامن سحابياً ✓';
-  render();
-}, err => { $('syncStatus').textContent = 'خطأ اتصال'; console.error(err); });
+fbDb.onSnapshot(fbDb.collection(db, "suppliers"), s => { sups = s.docs.map(d=>d.data()); $('sync').textContent = 'متزامن سحابياً ✓'; render(); }, e => $('sync').textContent = 'خطأ: '+e.code);
+fbDb.onSnapshot(fbDb.collection(db, "entries"), s => { ents = s.docs.map(d=>d.data()).sort((a,b)=>Number(b.id)-Number(a.id)); $('sync').textContent = 'متزامن سحابياً ✓'; render(); }, e => $('sync').textContent = 'خطأ: '+e.code);
 
-$('fSup').onsubmit = async e => {
-  e.preventDefault();
-  const btn = $('btnSaveSup'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
-  try {
-    const id = '' + Date.now();
-    await setDoc(doc(db, "suppliers", id), { id, name: $('sName').value, cr: $('sCr').value || '-', vat: $('sVat').value || '-', open: +$('sOpen').value || 0 });
-    $('fSup').reset(); $('mSup').classList.remove('show');
-  } catch (err) { alert('خطأ: ' + err.message); }
-  btn.disabled = false; btn.textContent = 'حفظ';
-};
+$('fSup').onsubmit = async e => { e.preventDefault(); $('bSup').disabled=true; const id=''+Date.now(); await setDoc(doc(db,"suppliers",id),{id,name:$('sName').value,cr:$('sCr').value||'-',vat:$('sVat').value||'-',open:+$('sOpen').value||0}); $('fSup').reset(); $('mSup').classList.remove('show'); $('bSup').disabled=false; };
+$('fEnt').onsubmit = async e => { e.preventDefault(); const t=$('eType').value, sid=$('eSup').value; if(t==='pay'&&!sid) return alert('اختر المورد'); $('bEnt').disabled=true; const id=''+Date.now(), ac=t==='pay'?'2101':$('eAcc').value, ao=ACCS.find(a=>a.c===ac); await setDoc(doc(db,"entries",id),{id,t,ac,an:t==='pay'?'2101 - سداد مورد':ao.c+' - '+ao.n,sid:t==='inc'?'':sid,st:t==='exp'?$('eSt').value:'',d:$('eDate').value,amt:+$('eAmt').value,desc:$('eDesc').value}); $('mEnt').classList.remove('show'); $('bEnt').disabled=false; };
+window.delEnt = async id => { if(confirm('حذف القيد؟')) await deleteDoc(doc(db,"entries",id)); };
+window.delSup = async id => { if(confirm('حذف المورد؟')) await deleteDoc(doc(db,"suppliers",id)); };
 
-$('fEnt').onsubmit = async e => {
-  e.preventDefault();
-  const t = $('eType').value, sid = $('eSup').value;
-  if(t === 'pay' && !sid) return alert('اختر المورد');
-  const btn = $('btnSaveEnt'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
-  try {
+function render() {
+  let inc=0, exp=0, accT={}, totSup=0; ACCS.forEach(a=>accT[a.c]=0);
+  ents.forEach(e=>{ if(e.t==='inc'){inc+=e.amt;accT[e.ac]=(accT[e.ac]||0)+e.amt;} if(e.t==='exp'){exp+=e.amt;accT[e.ac]=(accT[e.ac]||0)+e.amt;} });
+  $('tbSup').innerHTML = sups.map(s=>{ const p=ents.filter(e=>e.sid===s.id&&e.t==='exp'&&e.st==='credit').reduce((a,b)=>a+b.amt,0), d=ents.filter(e=>e.sid===s.id&&e.t==='pay').reduce((a,b)=>a+b.amt,0), due=(s.open||0)+p-d; totSup+=due; return `<tr><td><b>${s.name}</b></td><td>${s.cr}</td><td>${s.vat}</td><td>${fmt(s.open)}</td><td>${fmt(p)}</td><td style="color:var(--grn)">${fmt(d)}</td><td style="color:var(--red);font-weight:700">${fmt(due)}</td><td><button class="del" onclick="delSup('${s.id}')">حذف</button></td></tr>`; }).join('') || '<tr><td colspan="8">لا يوجد موردين</td></tr>';
+  $('kInc').textContent=fmt(inc); $('kExp').textContent=fmt(exp); $('kNet').textContent=fmt(inc-exp); $('kSup').textContent=fmt(totSup);
+  const tLbl=t=>t==='inc'?'إيراد':(t==='exp'?'مصروف':'سداد مورد'), sNm=sid=>(sups.find(s=>s.id===sid)||{}).name||'-';
+  const rHtml=(e,del)=>`<tr><td>${e.d}</td><td>${e.desc}</td><td>${e.an}</td><td>${sNm(e.sid)}</td><td>${tLbl(e.t)}</td><td>${fmt(e.amt)}</td>${del?`<td><button class="del" onclick="delEnt('${e.id}')">حذف</button></td>`:''}</tr>`;
+  $('tbRec').innerHTML = ents.slice(0,10).map(e=>rHtml(e,false)).join('') || '<tr><td colspan="6">لا توجد عمليات</td></tr>';
+  $('tbAll').innerHTML = ents.map(e=>rHtml(e,true)).join('') || '<tr><td colspan="7">لا توجد قيود</td></tr>';
+  $('tbAcc').innerHTML = ACCS.map(a=>`<tr><td>${a.c}</td><td>${a.n}</td><td>${a.t==='inc'?'إيرادات':'مصروفات'}</td><td>${fmt(accT[a.c])}</td></tr>`).join('');
+}
+$('expCsv').onclick = () => { let csv='\uFEFFالتاريخ,البيان,الحساب,المورد,النوع,المبلغ\n'; ents.forEach(e=>{csv+=`"${e.d}","${e.desc}","${e.an}","${(sups.find(s=>s.id===e.sid)||{}).name||'-'}","${e.t==='inc'?'إيراد':(e.t==='exp'?'مصروف':'سداد مورد')}",${e.amt}\n`;}); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download='قيود_محاسبي_برو.csv'; a.click(); };
+</script>
+</body>
+</html>
