@@ -108,26 +108,6 @@ let ents = [];
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ر.س';
 
-// الاستماع الفوري للتغييرات من السحابة (تحديث لحظي على كل الأجهزة)
-onSnapshot(collection(db, "suppliers"), (snapshot) => {
-  sups = snapshot.docs.map(d => d.data());
-  $('syncStatus').textContent = 'متزامن سحابياً ✓';
-  render();
-}, (error) => {
-  $('syncStatus').textContent = 'خطأ في الاتصال بالسحابة';
-  console.error(error);
-});
-
-onSnapshot(collection(db, "entries"), (snapshot) => {
-  ents = snapshot.docs.map(d => d.data()).sort((a, b) => Number(b.id) - Number(a.id));
-  $('syncStatus').textContent = 'متزامن سحابياً ✓';
-  render();
-}, (error) => {
-  $('syncStatus').textContent = 'خطأ في الاتصال بالسحابة';
-  console.error(error);
-});
-
-// التنقل بين التبويبات
 $('menu').onclick = e => {
   const li = e.target.closest('li');
   if(!li) return;
@@ -138,7 +118,6 @@ $('menu').onclick = e => {
   $('title').textContent = li.textContent.slice(2);
 };
 
-// النوافذ المنبثقة
 $('openSup').onclick = () => $('mSup').classList.add('show');
 $('cSup').onclick = () => $('mSup').classList.remove('show');
 $('cEnt').onclick = () => $('mEnt').classList.remove('show');
@@ -162,7 +141,24 @@ function upd() {
 }
 $('eType').onchange = upd;
 
-// حفظ مورد جديد في Firebase
+onSnapshot(collection(db, "suppliers"), (snapshot) => {
+  sups = snapshot.docs.map(d => d.data());
+  $('syncStatus').textContent = 'متزامن سحابياً ✓';
+  render();
+}, (error) => {
+  $('syncStatus').textContent = 'خطأ في الاتصال بالسحابة';
+  console.error(error);
+});
+
+onSnapshot(collection(db, "entries"), (snapshot) => {
+  ents = snapshot.docs.map(d => d.data()).sort((a, b) => Number(b.id) - Number(a.id));
+  $('syncStatus').textContent = 'متزامن سحابياً ✓';
+  render();
+}, (error) => {
+  $('syncStatus').textContent = 'خطأ في الاتصال بالسحابة';
+  console.error(error);
+});
+
 $('fSup').onsubmit = async e => {
   e.preventDefault();
   const btn = $('btnSaveSup');
@@ -187,3 +183,7 @@ $('fSup').onsubmit = async e => {
   btn.textContent = 'حفظ';
 };
 
+$('fEnt').onsubmit = async e => {
+  e.preventDefault();
+  const t = $('eType').value;
+  const sid = $('eSup').value;
