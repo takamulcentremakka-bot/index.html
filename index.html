@@ -35,7 +35,7 @@
 
     /* المحتوى الرئيسي */
     .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
     .header-actions { display: flex; gap: 10px; }
     
     .btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
@@ -53,7 +53,7 @@
     .text-primary { color: var(--primary); }
 
     /* الجداول */
-    .section-box { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 25px; }
+    .section-box { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 25px; overflow-x: auto; }
     .section-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 15px; }
     table { width: 100%; border-collapse: collapse; text-align: right; }
     th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); }
@@ -63,7 +63,7 @@
     .badge-payment { background: #dcfce7; color: var(--success); }
 
     /* النوافذ المنبثقة (Modals) */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; padding: 15px; }
     .modal.active { display: flex; }
     .modal-content { background: white; padding: 25px; border-radius: 12px; width: 100%; max-width: 450px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
@@ -73,6 +73,7 @@
     .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
+    .empty-msg { text-align: center; color: #94a3b8; padding: 20px; }
   </style>
 </head>
 <body>
@@ -87,7 +88,7 @@
     </div>
     <div class="status-footer">
       <div>العملة: ريال سعودي (ر.س)</div>
-      <div style="color: #4ade80; margin-top: 5px;">● الحفظ التلقائي نشط</div>
+      <div id="cloud-status" style="color: #facc15; margin-top: 5px;">⏳ جاري الاتصال بالسحابة...</div>
     </div>
   </aside>
 
@@ -101,7 +102,7 @@
       </div>
     </div>
 
-    <!-- البطاقات العلوية (بدلاً من صافي الربح) -->
+    <!-- البطاقات العلوية -->
     <div class="cards-grid">
       <div class="card">
         <h3>إجمالي مستحقات الشركات (المتبقي)</h3>
@@ -203,277 +204,40 @@
         <h3>إضافة شركة (مورد) جديدة</h3>
         <button class="close-btn" onclick="closeModal('companyModal')">&times;</button>
       </div>
-      <form onsubmit="handleAddCompany(event)">
+      <form onsubmit="addCompany(event)">
         <div class="form-group">
-          <label>اسم الشركة *</label>
-          <input type="text" id="comp-name" required placeholder="مثال: شركة المراعي">
+          <label>اسم الشركة / المورد *</label>
+          <input type="text" id="comp-name" required placeholder="مثال: شركة حياة المستهلك">
         </div>
         <div class="form-group">
-          <label>رقم الهاتف أو ملاحظات (اختياري)</label>
-          <input type="text" id="comp-note" placeholder="05xxxxxxxx">
+          <label>رقم التواصل / ملاحظات</label>
+          <input type="text" id="comp-notes" placeholder="رقم الجوال أو الرقم الضريبي">
         </div>
-        <button type="submit" class="btn btn-dark" style="width: 100%;">حفظ الشركة</button>
+        <div class="form-group">
+          <label>رصيد افتتاحي سابق (اختياري)</label>
+          <input type="number" step="0.01" id="comp-opening" value="0">
+        </div>
+        <button type="submit" class="btn btn-dark" style="width:100%">حفظ الشركة سحابياً</button>
       </form>
     </div>
   </div>
 
-  <!-- نافذة إضافة قيد -->
+  <!-- نافذة إضافة قيد (فاتورة / سداد) -->
   <div id="txModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>تسجيل قيد جديد لشركة</h3>
+        <h3>إضافة قيد (فاتورة / سداد)</h3>
         <button class="close-btn" onclick="closeModal('txModal')">&times;</button>
       </div>
-      <form onsubmit="handleAddTransaction(event)">
+      <form onsubmit="addTransaction(event)">
         <div class="form-group">
-          <label>اختر الشركة (إلزامي) *</label>
+          <label>اختر الشركة *</label>
           <select id="tx-company" required></select>
         </div>
         <div class="form-group">
           <label>نوع العملية *</label>
           <select id="tx-type" required>
-            <option value="purchase">فاتورة مشتريات (يزيد رصيد الشركة)</option>
-            <option value="payment">سداد دفعة للشركة (ينقص رصيد الشركة)</option>
+            <option value="purchase">فاتورة مشتريات (تزيد المستحق للشركة)</option>
+            <option value="payment">سند سداد / دفعة (تخصم من المستحق)</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>التاريخ *</label>
-          <input type="date" id="tx-date" required>
-        </div>
-        <div class="form-group">
-          <label>البيان / رقم الفاتورة *</label>
-          <input type="text" id="tx-desc" required placeholder="مثال: فاتورة رقم INV030076">
-        </div>
-        <div class="form-group">
-          <label>المبلغ (ر.س) *</label>
-          <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="0.00">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">حفظ القيد</button>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // 1. استرجاع البيانات المحفوظة في المتصفح (LocalStorage) أو البدء بمصفوفات فارغة
-    let companies = JSON.parse(localStorage.getItem('mohasibi_companies')) || [];
-    let transactions = JSON.parse(localStorage.getItem('mohasibi_transactions')) || [];
-
-    // تعيين تاريخ اليوم كافتراضي في نموذج القيود
-    document.getElementById('tx-date').valueAsDate = new Date();
-
-    // 2. حفظ البيانات وتحديث الواجهة بالكامل
-    function saveAndRender() {
-      localStorage.setItem('mohasibi_companies', JSON.stringify(companies));
-      localStorage.setItem('mohasibi_transactions', JSON.stringify(transactions));
-      renderAll();
-    }
-
-    // 3. التنقل بين التبويبات
-    function switchTab(tabName, btnElement) {
-      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      
-      document.getElementById('tab-' + tabName).classList.add('active');
-      btnElement.classList.add('active');
-
-      const titles = {
-        dashboard: 'لوحة التحكم - أرصدة الشركات',
-        companies: 'كشف أرصدة الشركات',
-        transactions: 'سجل القيود والفواتير'
-      };
-      document.getElementById('page-title').innerText = titles[tabName];
-    }
-
-    // 4. التحكم بالنوافذ المنبثقة
-    function openModal(modalId) {
-      if (modalId === 'txModal' && companies.length === 0) {
-        alert('يرجى إضافة شركة واحدة على الأقل قبل تسجيل قيد جديد!');
-        openModal('companyModal');
-        return;
-      }
-      updateCompanySelect();
-      document.getElementById(modalId).classList.add('active');
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
-
-    // 5. إضافة شركة جديدة
-    function handleAddCompany(e) {
-      e.preventDefault();
-      const name = document.getElementById('comp-name').value.trim();
-      const note = document.getElementById('comp-note').value.trim();
-
-      companies.push({
-        id: Date.now(),
-        name: name,
-        note: note || '-'
-      });
-
-      e.target.reset();
-      closeModal('companyModal');
-      saveAndRender();
-    }
-
-    // 6. إضافة قيد جديد (فاتورة مشتريات أو سداد)
-    function handleAddTransaction(e) {
-      e.preventDefault();
-      const companyId = Number(document.getElementById('tx-company').value);
-      const type = document.getElementById('tx-type').value;
-      const date = document.getElementById('tx-date').value;
-      const desc = document.getElementById('tx-desc').value.trim();
-      const amount = parseFloat(document.getElementById('tx-amount').value);
-
-      if (!companyId || isNaN(amount) || amount <= 0) {
-        alert('تأكد من اختيار الشركة وإدخال مبلغ صحيح.');
-        return;
-      }
-
-      transactions.push({
-        id: Date.now(),
-        companyId: companyId,
-        type: type,
-        date: date,
-        desc: desc,
-        amount: amount
-      });
-
-      e.target.reset();
-      document.getElementById('tx-date').valueAsDate = new Date();
-      closeModal('txModal');
-      saveAndRender();
-    }
-
-    // 7. حذف شركة (مع قيودها) أو حذف قيد منفرد
-    function deleteCompany(id) {
-      if (!confirm('هل أنت متأكد من حذف هذه الشركة وجميع قيودها؟')) return;
-      companies = companies.filter(c => c.id !== id);
-      transactions = transactions.filter(t => t.companyId !== id);
-      saveAndRender();
-    }
-
-    function deleteTransaction(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا القيد؟')) return;
-      transactions = transactions.filter(t => t.id !== id);
-      saveAndRender();
-    }
-
-    // 8. تحديث القائمة المنسدلة للشركات في نموذج القيد
-    function updateCompanySelect() {
-      const select = document.getElementById('tx-company');
-      select.innerHTML = companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-    }
-
-    // تنسيق الأرقام بالريال السعودي
-    function formatMoney(num) {
-      return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
-    }
-
-    // 9. الحسابات الرئيسية وتحديث جميع الجداول والبطاقات
-    function renderAll() {
-      let grandPurchases = 0;
-      let grandPayments = 0;
-
-      const dashCompBody = document.getElementById('dashboard-companies-body');
-      const allCompBody = document.getElementById('all-companies-body');
-      dashCompBody.innerHTML = '';
-      allCompBody.innerHTML = '';
-
-      // حساب رصيد كل شركة
-      companies.forEach(comp => {
-        const compTx = transactions.filter(t => t.companyId === comp.id);
-        const purchases = compTx.filter(t => t.type === 'purchase').reduce((sum, t) => sum + t.amount, 0);
-        const payments = compTx.filter(t => t.type === 'payment').reduce((sum, t) => sum + t.amount, 0);
-        const balance = purchases - payments;
-
-        grandPurchases += purchases;
-        grandPayments += payments;
-
-        const balanceClass = balance > 0 ? 'text-danger' : 'text-success';
-
-        // صف جدول لوحة التحكم
-        dashCompBody.innerHTML += `
-          <tr>
-            <td><strong>${comp.name}</strong></td>
-            <td>${formatMoney(purchases)}</td>
-            <td class="text-success">${formatMoney(payments)}</td>
-            <td class="${balanceClass}"><strong>${formatMoney(balance)}</strong></td>
-          </tr>
-        `;
-
-        // صف جدول كشف الشركات التفصيلي
-        allCompBody.innerHTML += `
-          <tr>
-            <td><strong>${comp.name}</strong></td>
-            <td>${comp.note}</td>
-            <td>${formatMoney(purchases)}</td>
-            <td class="text-success">${formatMoney(payments)}</td>
-            <td class="${balanceClass}"><strong>${formatMoney(balance)}</strong></td>
-            <td><button class="btn btn-danger" onclick="deleteCompany(${comp.id})">حذف</button></td>
-          </tr>
-        `;
-      });
-
-      if (companies.length === 0) {
-        dashCompBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">لا توجد شركات مسجلة بعد. اضغط على "+ إضافة شركة" للبدء.</td></tr>';
-        allCompBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8;">لا توجد شركات مسجلة.</td></tr>';
-      }
-
-      // تحديث البطاقات العلوية الأربعة
-      document.getElementById('card-purchases').innerText = formatMoney(grandPurchases);
-      document.getElementById('card-payments').innerText = formatMoney(grandPayments);
-      document.getElementById('card-remaining').innerText = formatMoney(grandPurchases - grandPayments);
-      document.getElementById('card-companies-count').innerText = companies.length;
-
-      // ترتيب القيود من الأحدث للأقدم وعرضها
-      const sortedTx = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
-      const recentTxBody = document.getElementById('recent-tx-body');
-      const allTxBody = document.getElementById('all-tx-body');
-      recentTxBody.innerHTML = '';
-      allTxBody.innerHTML = '';
-
-      sortedTx.forEach((tx, index) => {
-        const comp = companies.find(c => c.id === tx.companyId);
-        const compName = comp ? comp.name : 'شركة محذوفة';
-        const badge = tx.type === 'purchase' 
-          ? '<span class="badge badge-purchase">فاتورة مشتريات</span>' 
-          : '<span class="badge badge-payment">سداد دفعة</span>';
-
-        // عرض آخر 5 عمليات في لوحة التحكم
-        if (index < 5) {
-          recentTxBody.innerHTML += `
-            <tr>
-              <td>${tx.date}</td>
-              <td><strong>${compName}</strong></td>
-              <td>${tx.desc}</td>
-              <td>${badge}</td>
-              <td><strong>${formatMoney(tx.amount)}</strong></td>
-            </tr>
-          `;
-        }
-
-        // عرض جميع العمليات في سجل القيود
-        allTxBody.innerHTML += `
-          <tr>
-            <td>${tx.date}</td>
-            <td><strong>${compName}</strong></td>
-            <td>${tx.desc}</td>
-            <td>${badge}</td>
-            <td><strong>${formatMoney(tx.amount)}</strong></td>
-            <td><button class="btn btn-danger" onclick="deleteTransaction(${tx.id})">حذف</button></td>
-          </tr>
-        `;
-      });
-
-      if (sortedTx.length === 0) {
-        recentTxBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">لا توجد عمليات مسجلة بعد.</td></tr>';
-        allTxBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8;">لا توجد قيود مسجلة.</td></tr>';
-      }
-    }
-
-    // تشغيل العرض الأولي عند فتح الصفحة
-    renderAll();
-  </script>
-</body>
-</html>
