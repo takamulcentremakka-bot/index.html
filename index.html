@@ -65,7 +65,6 @@
   </style>
 </head>
 <body>
-
   <aside class="sidebar">
     <div>
       <div class="brand">📊 محاسبي برو</div>
@@ -122,7 +121,6 @@
           <tbody id="dashboard-companies-body"></tbody>
         </table>
       </div>
-
       <div class="section-box">
         <div class="section-title">أحدث العمليات المسجلة</div>
         <table>
@@ -178,7 +176,6 @@
       </div>
     </div>
   </main>
-
   <div id="companyModal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -229,3 +226,177 @@
           <label>التاريخ *</label>
           <input type="date" id="tx-date" required>
         </div>
+        <div class="form-group">
+          <label>البيان / رقم الفاتورة</label>
+          <input type="text" id="tx-desc" placeholder="مثال: فاتورة رقم 3556">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">حفظ العملية سحابياً</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-section').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelectorAll('.nav-btn').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btn) btn.classList.add('active');
+      var titles = {
+        dashboard: 'لوحة التحكم - أرصدة الشركات',
+        companies: 'أرصدة الشركات',
+        transactions: 'سجل القيود والفواتير'
+      };
+      document.getElementById('page-title').textContent = titles[tabName];
+    }
+
+    function openModal(id) {
+      if (id === 'txModal') {
+        document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      }
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg",
+      authDomain: "https://firebaseapp.com",
+      projectId: "index-ba854",
+      storageBucket: "index-ba854.firebasestorage.app",
+      messagingSenderId: "463739379318",
+      appId: "1:463739379318:web:99327cc8df90b56c3b4957",
+      measurementId: "G-ZEXH6H2NYQ"
+    };
+
+    const statusEl = document.getElementById('cloud-status');
+    let companies = [];
+    let transactions = [];
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ر.س";
+    }
+
+    function renderAll() {
+      let totalPurchases = 0;
+      let totalPayments = 0;
+
+      const compStats = companies.map(c => {
+        const compTx = transactions.filter(t => t.companyId === c.id);
+        const purchases = compTx.filter(t => t.type === 'purchase').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        const payments = compTx.filter(t => t.type === 'payment').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        totalPurchases += purchases;
+        totalPayments += payments;
+        return { ...c, purchases, payments, remaining: purchases - payments };
+      });
+
+      document.getElementById('card-purchases').textContent = formatMoney(totalPurchases);
+      document.getElementById('card-payments').textContent = formatMoney(totalPayments);
+      document.getElementById('card-remaining').textContent = formatMoney(totalPurchases - totalPayments);
+      document.getElementById('card-companies-count').textContent = companies.length;
+
+      const selectEl = document.getElementById('tx-company');
+      selectEl.innerHTML = companies.length
+        ? companies.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('')
+        : '<option value="">-- أضف شركة أولاً --</option>';
+
+      const dashBody = document.getElementById('dashboard-companies-body');
+      dashBody.innerHTML = compStats.length
+        ? compStats.map(c =>
+            '<tr>' +
+              '<td><strong>' + c.name + '</strong></td>' +
+              '<td>' + formatMoney(c.purchases) + '</td>' +
+              '<td>' + formatMoney(c.payments) + '</td>' +
+              '<td class="' + (c.remaining > 0 ? 'text-danger' : 'text-success') + '"><strong>' + formatMoney(c.remaining) + '</strong></td>' +
+            '</tr>'
+          ).join('')
+        : '<tr><td colspan="4" class="empty-msg">لا توجد شركات مسجلة بعد. اضغط على "+ إضافة شركة" للبدء.</td></tr>';
+
+      const allCompBody = document.getElementById('all-companies-body');
+      allCompBody.innerHTML = compStats.length
+        ? compStats.map(c =>
+            '<tr>' +
+              '<td><strong>' + c.name + '</strong></td>' +
+              '<td>' + (c.notes || '-') + '</td>' +
+              '<td>' + formatMoney(c.purchases) + '</td>' +
+              '<td>' + formatMoney(c.payments) + '</td>' +
+              '<td class="' + (c.remaining > 0 ? 'text-danger' : 'text-success') + '"><strong>' + formatMoney(c.remaining) + '</strong></td>' +
+              '<td><button type="button" class="btn btn-danger" onclick="deleteCompany(\'' + c.id + '\')">حذف</button></td>' +
+            '</tr>'
+          ).join('')
+        : '<tr><td colspan="6" class="empty-msg">لا توجد شركات مسجلة بعد.</td></tr>';
+
+      const compMap = Object.fromEntries(companies.map(c => [c.id, c.name]));
+
+      const recentBody = document.getElementById('recent-tx-body');
+      recentBody.innerHTML = transactions.length
+        ? transactions.slice(0, 5).map(t =>
+            '<tr>' +
+              '<td>' + t.date + '</td>' +
+              '<td>' + (compMap[t.companyId] || 'شركة محذوفة') + '</td>' +
+              '<td>' + t.desc + '</td>' +
+              '<td><span class="badge ' + (t.type === 'purchase' ? 'badge-purchase' : 'badge-payment') + '">' + (t.type === 'purchase' ? 'فاتورة' : 'سداد') + '</span></td>' +
+              '<td><strong>' + formatMoney(t.amount) + '</strong></td>' +
+            '</tr>'
+          ).join('')
+        : '<tr><td colspan="5" class="empty-msg">لا توجد عمليات مسجلة بعد.</td></tr>';
+
+      const allTxBody = document.getElementById('all-tx-body');
+      allTxBody.innerHTML = transactions.length
+        ? transactions.map(t =>
+            '<tr>' +
+              '<td>' + t.date + '</td>' +
+              '<td>' + (compMap[t.companyId] || 'شركة محذوفة') + '</td>' +
+              '<td>' + t.desc + '</td>' +
+              '<td><span class="badge ' + (t.type === 'purchase' ? 'badge-purchase' : 'badge-payment') + '">' + (t.type === 'purchase' ? 'فاتورة مشتريات' : 'سند سداد') + '</span></td>' +
+              '<td><strong>' + formatMoney(t.amount) + '</strong></td>' +
+              '<td><button type="button" class="btn btn-danger" onclick="deleteTransaction(\'' + t.id + '\')">حذف</button></td>' +
+            '</tr>'
+          ).join('')
+        : '<tr><td colspan="6" class="empty-msg">لا توجد قيود مسجلة بعد.</td></tr>';
+    }
+
+    renderAll();
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      onSnapshot(collection(db, "companies"), (snapshot) => {
+        companies = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        statusEl.textContent = "● متزامن سحابياً (متصل)";
+        statusEl.style.color = "#4ade80";
+        renderAll();
+      }, (error) => {
+        console.error(error);
+        statusEl.textContent = "⚠️ تحقق من صلاحيات Firestore";
+        statusEl.style.color = "#f87171";
+      });
+
+      onSnapshot(collection(db, "transactions"), (snapshot) => {
+        transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        transactions.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderAll();
+      });
+
+      window.addCompany = async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('comp-name').value.trim();
+        const notes = document.getElementById('comp-notes').value.trim();
+        const opening = parseFloat(document.getElementById('comp-opening').value) || 0;
+
+        try {
+          const compRef = await addDoc(collection(db, "companies"), {
+            name,
+            notes,
+            createdAt: new Date().toISOString()
+          });
+
+          if (opening > 0) {
+            await addDoc(collection(db, "transactions"), {
