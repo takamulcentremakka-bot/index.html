@@ -16,10 +16,8 @@
       --success: #16a34a;
       --border: #e2e8f0;
     }
-
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
     body { background-color: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-
     .sidebar {
       width: 260px; background-color: var(--dark); color: white;
       padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
@@ -31,16 +29,13 @@
     }
     .nav-btn.active, .nav-btn:hover { background-color: var(--primary); color: white; font-weight: 600; }
     .status-footer { font-size: 0.85rem; color: #94a3b8; border-top: 1px solid #334155; padding-top: 15px; }
-
     .main-content { flex: 1; padding: 30px; overflow-y: auto; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
     .header-actions { display: flex; gap: 10px; }
-    
     .btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
     .btn-primary { background-color: var(--primary); color: white; }
     .btn-dark { background-color: var(--dark); color: white; }
     .btn-danger { background-color: var(--danger); color: white; padding: 5px 10px; font-size: 0.8rem; }
-
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
     .card { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
     .card h3 { font-size: 0.95rem; color: #64748b; margin-bottom: 10px; }
@@ -48,7 +43,6 @@
     .text-danger { color: var(--danger); }
     .text-success { color: var(--success); }
     .text-primary { color: var(--primary); }
-
     .section-box { background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 25px; overflow-x: auto; }
     .section-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 15px; }
     table { width: 100%; border-collapse: collapse; text-align: right; }
@@ -57,7 +51,6 @@
     .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
     .badge-purchase { background: #fee2e2; color: var(--danger); }
     .badge-payment { background: #dcfce7; color: var(--success); }
-
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; padding: 15px; }
     .modal.active { display: flex; }
     .modal-content { background: white; padding: 25px; border-radius: 12px; width: 100%; max-width: 450px; }
@@ -72,7 +65,6 @@
   </style>
 </head>
 <body>
-
   <aside class="sidebar">
     <div>
       <div class="brand">📊 محاسبي برو</div>
@@ -129,7 +121,6 @@
           <tbody id="dashboard-companies-body"></tbody>
         </table>
       </div>
-
       <div class="section-box">
         <div class="section-title">أحدث العمليات المسجلة</div>
         <table>
@@ -146,7 +137,6 @@
         </table>
       </div>
     </div>
-
     <div id="tab-companies" class="tab-section">
       <div class="section-box">
         <div class="section-title">كشف أرصدة جميع الشركات</div>
@@ -230,7 +220,7 @@
         </div>
         <div class="form-group">
           <label>المبلغ (ر.س) *</label>
-          <input type="number" step="0.01" id="tx-amount" required placeholder="0.00">
+          <input type="number" step="0.01" min="0.01" id="tx-amount" required placeholder="0.00">
         </div>
         <div class="form-group">
           <label>التاريخ *</label>
@@ -238,3 +228,171 @@
         </div>
         <div class="form-group">
           <label>البيان / رقم الفاتورة</label>
+          <input type="text" id="tx-desc" placeholder="مثال: فاتورة رقم 3556">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">حفظ العملية سحابياً</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg",
+      authDomain: "https://firebaseapp.com",
+      projectId: "index-ba854",
+      storageBucket: "index-ba854.firebasestorage.app",
+      messagingSenderId: "463739379318",
+      appId: "1:463739379318:web:99327cc8df90b56c3b4957",
+      measurementId: "G-ZEXH6H2NYQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let companies = [];
+    let transactions = [];
+    const statusEl = document.getElementById('cloud-status');
+
+    onSnapshot(collection(db, "companies"), (snapshot) => {
+      companies = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      statusEl.textContent = "● متزامن سحابياً (متصل)";
+      statusEl.style.color = "#4ade80";
+      renderAll();
+    }, (error) => {
+      console.error(error);
+      statusEl.textContent = "⚠️ تحقق من صلاحيات Firestore";
+      statusEl.style.color = "#f87171";
+    });
+
+    onSnapshot(collection(db, "transactions"), (snapshot) => {
+      transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      transactions.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      renderAll();
+    });
+
+    window.addCompany = async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('comp-name').value.trim();
+      const notes = document.getElementById('comp-notes').value.trim();
+      const opening = parseFloat(document.getElementById('comp-opening').value) || 0;
+
+      try {
+        const compRef = await addDoc(collection(db, "companies"), {
+          name,
+          notes,
+          createdAt: new Date().toISOString()
+        });
+
+        if (opening > 0) {
+          await addDoc(collection(db, "transactions"), {
+            companyId: compRef.id,
+            type: "purchase",
+            amount: opening,
+            date: new Date().toISOString().split('T')[0],
+            desc: "رصيد افتتاحي"
+          });
+        }
+
+        e.target.reset();
+        closeModal('companyModal');
+      } catch (err) {
+        alert("تعذر الحفظ: تأكد من تفعيل Rules في Firestore.");
+        console.error(err);
+      }
+    };
+
+    window.addTransaction = async function(e) {
+      e.preventDefault();
+      const companyId = document.getElementById('tx-company').value;
+      const type = document.getElementById('tx-type').value;
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const date = document.getElementById('tx-date').value;
+      const desc = document.getElementById('tx-desc').value.trim() || (type === 'purchase' ? 'فاتورة مشتريات' : 'دفعة سداد');
+
+      if (!companyId) return alert("يرجى إضافة شركة أولاً");
+
+      try {
+        await addDoc(collection(db, "transactions"), {
+          companyId,
+          type,
+          amount,
+          date,
+          desc,
+          createdAt: new Date().toISOString()
+        });
+
+        e.target.reset();
+        document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+        closeModal('txModal');
+      } catch (err) {
+        alert("تعذر حفظ العملية: تأكد من تفعيل Rules في Firestore.");
+        console.error(err);
+      }
+    };
+
+    window.deleteCompany = async function(id) {
+      if (!confirm("هل أنت متأكد من حذف هذه الشركة؟")) return;
+      await deleteDoc(doc(db, "companies", id));
+    };
+
+    window.deleteTransaction = async function(id) {
+      if (!confirm("هل أنت متأكد من حذف هذه العملية؟")) return;
+      await deleteDoc(doc(db, "transactions", id));
+    };
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ر.س";
+    }
+
+    function renderAll() {
+      let totalPurchases = 0;
+      let totalPayments = 0;
+
+      const compStats = companies.map(c => {
+        const compTx = transactions.filter(t => t.companyId === c.id);
+        const purchases = compTx.filter(t => t.type === 'purchase').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        const payments = compTx.filter(t => t.type === 'payment').reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        totalPurchases += purchases;
+        totalPayments += payments;
+        return { ...c, purchases, payments, remaining: purchases - payments };
+      });
+
+      document.getElementById('card-purchases').textContent = formatMoney(totalPurchases);
+      document.getElementById('card-payments').textContent = formatMoney(totalPayments);
+      document.getElementById('card-remaining').textContent = formatMoney(totalPurchases - totalPayments);
+      document.getElementById('card-companies-count').textContent = companies.length;
+
+      const selectEl = document.getElementById('tx-company');
+      selectEl.innerHTML = companies.length
+        ? companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+        : `<option value="">-- أضف شركة أولاً --</option>`;
+
+      const dashBody = document.getElementById('dashboard-companies-body');
+      dashBody.innerHTML = compStats.length
+        ? compStats.map(c => `
+            <tr>
+              <td><strong>${c.name}</strong></td>
+              <td>${formatMoney(c.purchases)}</td>
+              <td class="text-success">${formatMoney(c.payments)}</td>
+              <td class="text-danger"><strong>${formatMoney(c.remaining)}</strong></td>
+            </tr>`).join('')
+        : `<tr><td colspan="4" class="empty-msg">لا توجد شركات مسجلة بعد. اضغط على "+ إضافة شركة" للبدء.</td></tr>`;
+
+      const allCompBody = document.getElementById('all-companies-body');
+      allCompBody.innerHTML = compStats.length
+        ? compStats.map(c => `
+            <tr>
+              <td><strong>${c.name}</strong></td>
+              <td>${c.notes || '-'}</td>
+              <td>${formatMoney(c.purchases)}</td>
+              <td class="text-success">${formatMoney(c.payments)}</td>
+              <td class="text-danger"><strong>${formatMoney(c.remaining)}</strong></td>
+              <td><button class="btn btn-danger" onclick="deleteCompany('${c.id}')">حذف</button></td>
+            </tr>`).join('')
+        : `<tr><td colspan="6" class="empty-msg">لا توجد شركات مسجلة بعد.</td></tr>`;
+
+      const compMap = Object.fromEntries(companies.map(c => [c.id, c.name]));
+
