@@ -65,12 +65,13 @@
   </style>
 </head>
 <body>
+
   <aside class="sidebar">
     <div>
       <div class="brand">📊 محاسبي برو</div>
-      <button class="nav-btn active" onclick="switchTab('dashboard', this)">🏠 لوحة التحكم</button>
-      <button class="nav-btn" onclick="switchTab('companies', this)">🏢 أرصدة الشركات</button>
-      <button class="nav-btn" onclick="switchTab('transactions', this)">📑 سجل القيود والفواتير</button>
+      <button type="button" class="nav-btn active" onclick="switchTab('dashboard', this)">🏠 لوحة التحكم</button>
+      <button type="button" class="nav-btn" onclick="switchTab('companies', this)">🏢 أرصدة الشركات</button>
+      <button type="button" class="nav-btn" onclick="switchTab('transactions', this)">📑 سجل القيود والفواتير</button>
     </div>
     <div class="status-footer">
       <div>العملة: ريال سعودي (ر.س)</div>
@@ -82,8 +83,8 @@
     <div class="header">
       <h1 id="page-title">لوحة التحكم - أرصدة الشركات</h1>
       <div class="header-actions">
-        <button class="btn btn-dark" onclick="openModal('companyModal')">+ إضافة شركة</button>
-        <button class="btn btn-primary" onclick="openModal('txModal')">+ إضافة قيد (فاتورة / سداد)</button>
+        <button type="button" class="btn btn-dark" onclick="openModal('companyModal')">+ إضافة شركة</button>
+        <button type="button" class="btn btn-primary" onclick="openModal('txModal')">+ إضافة قيد (فاتورة / سداد)</button>
       </div>
     </div>
 
@@ -121,6 +122,7 @@
           <tbody id="dashboard-companies-body"></tbody>
         </table>
       </div>
+
       <div class="section-box">
         <div class="section-title">أحدث العمليات المسجلة</div>
         <table>
@@ -137,6 +139,7 @@
         </table>
       </div>
     </div>
+
     <div id="tab-companies" class="tab-section">
       <div class="section-box">
         <div class="section-title">كشف أرصدة جميع الشركات</div>
@@ -180,7 +183,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>إضافة شركة (مورد) جديدة</h3>
-        <button class="close-btn" onclick="closeModal('companyModal')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('companyModal')">&times;</button>
       </div>
       <form onsubmit="addCompany(event)">
         <div class="form-group">
@@ -204,7 +207,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>إضافة قيد (فاتورة / سداد)</h3>
-        <button class="close-btn" onclick="closeModal('txModal')">&times;</button>
+        <button type="button" class="close-btn" onclick="closeModal('txModal')">&times;</button>
       </div>
       <form onsubmit="addTransaction(event)">
         <div class="form-group">
@@ -226,173 +229,3 @@
           <label>التاريخ *</label>
           <input type="date" id="tx-date" required>
         </div>
-        <div class="form-group">
-          <label>البيان / رقم الفاتورة</label>
-          <input type="text" id="tx-desc" placeholder="مثال: فاتورة رقم 3556">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%">حفظ العملية سحابياً</button>
-      </form>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyANCZgYgapulWR8e04S-ORxu8be_ENL9pg",
-      authDomain: "https://firebaseapp.com",
-      projectId: "index-ba854",
-      storageBucket: "index-ba854.firebasestorage.app",
-      messagingSenderId: "463739379318",
-      appId: "1:463739379318:web:99327cc8df90b56c3b4957",
-      measurementId: "G-ZEXH6H2NYQ"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let companies = [];
-    let transactions = [];
-    const statusEl = document.getElementById('cloud-status');
-
-    onSnapshot(collection(db, "companies"), (snapshot) => {
-      companies = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      statusEl.textContent = "● متزامن سحابياً (متصل)";
-      statusEl.style.color = "#4ade80";
-      renderAll();
-    }, (error) => {
-      console.error(error);
-      statusEl.textContent = "⚠️ تحقق من صلاحيات Firestore";
-      statusEl.style.color = "#f87171";
-    });
-
-    onSnapshot(collection(db, "transactions"), (snapshot) => {
-      transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      transactions.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      renderAll();
-    });
-
-    window.addCompany = async function(e) {
-      e.preventDefault();
-      const name = document.getElementById('comp-name').value.trim();
-      const notes = document.getElementById('comp-notes').value.trim();
-      const opening = parseFloat(document.getElementById('comp-opening').value) || 0;
-
-      try {
-        const compRef = await addDoc(collection(db, "companies"), {
-          name,
-          notes,
-          createdAt: new Date().toISOString()
-        });
-
-        if (opening > 0) {
-          await addDoc(collection(db, "transactions"), {
-            companyId: compRef.id,
-            type: "purchase",
-            amount: opening,
-            date: new Date().toISOString().split('T')[0],
-            desc: "رصيد افتتاحي"
-          });
-        }
-
-        e.target.reset();
-        closeModal('companyModal');
-      } catch (err) {
-        alert("تعذر الحفظ: تأكد من تفعيل Rules في Firestore.");
-        console.error(err);
-      }
-    };
-
-    window.addTransaction = async function(e) {
-      e.preventDefault();
-      const companyId = document.getElementById('tx-company').value;
-      const type = document.getElementById('tx-type').value;
-      const amount = parseFloat(document.getElementById('tx-amount').value);
-      const date = document.getElementById('tx-date').value;
-      const desc = document.getElementById('tx-desc').value.trim() || (type === 'purchase' ? 'فاتورة مشتريات' : 'دفعة سداد');
-
-      if (!companyId) return alert("يرجى إضافة شركة أولاً");
-
-      try {
-        await addDoc(collection(db, "transactions"), {
-          companyId,
-          type,
-          amount,
-          date,
-          desc,
-          createdAt: new Date().toISOString()
-        });
-
-        e.target.reset();
-        document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
-        closeModal('txModal');
-      } catch (err) {
-        alert("تعذر حفظ العملية: تأكد من تفعيل Rules في Firestore.");
-        console.error(err);
-      }
-    };
-
-    window.deleteCompany = async function(id) {
-      if (!confirm("هل أنت متأكد من حذف هذه الشركة؟")) return;
-      await deleteDoc(doc(db, "companies", id));
-    };
-
-    window.deleteTransaction = async function(id) {
-      if (!confirm("هل أنت متأكد من حذف هذه العملية؟")) return;
-      await deleteDoc(doc(db, "transactions", id));
-    };
-
-    function formatMoney(num) {
-      return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ر.س";
-    }
-
-    function renderAll() {
-      let totalPurchases = 0;
-      let totalPayments = 0;
-
-      const compStats = companies.map(c => {
-        const compTx = transactions.filter(t => t.companyId === c.id);
-        const purchases = compTx.filter(t => t.type === 'purchase').reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        const payments = compTx.filter(t => t.type === 'payment').reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        totalPurchases += purchases;
-        totalPayments += payments;
-        return { ...c, purchases, payments, remaining: purchases - payments };
-      });
-
-      document.getElementById('card-purchases').textContent = formatMoney(totalPurchases);
-      document.getElementById('card-payments').textContent = formatMoney(totalPayments);
-      document.getElementById('card-remaining').textContent = formatMoney(totalPurchases - totalPayments);
-      document.getElementById('card-companies-count').textContent = companies.length;
-
-      const selectEl = document.getElementById('tx-company');
-      selectEl.innerHTML = companies.length
-        ? companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
-        : `<option value="">-- أضف شركة أولاً --</option>`;
-
-      const dashBody = document.getElementById('dashboard-companies-body');
-      dashBody.innerHTML = compStats.length
-        ? compStats.map(c => `
-            <tr>
-              <td><strong>${c.name}</strong></td>
-              <td>${formatMoney(c.purchases)}</td>
-              <td class="text-success">${formatMoney(c.payments)}</td>
-              <td class="text-danger"><strong>${formatMoney(c.remaining)}</strong></td>
-            </tr>`).join('')
-        : `<tr><td colspan="4" class="empty-msg">لا توجد شركات مسجلة بعد. اضغط على "+ إضافة شركة" للبدء.</td></tr>`;
-
-      const allCompBody = document.getElementById('all-companies-body');
-      allCompBody.innerHTML = compStats.length
-        ? compStats.map(c => `
-            <tr>
-              <td><strong>${c.name}</strong></td>
-              <td>${c.notes || '-'}</td>
-              <td>${formatMoney(c.purchases)}</td>
-              <td class="text-success">${formatMoney(c.payments)}</td>
-              <td class="text-danger"><strong>${formatMoney(c.remaining)}</strong></td>
-              <td><button class="btn btn-danger" onclick="deleteCompany('${c.id}')">حذف</button></td>
-            </tr>`).join('')
-        : `<tr><td colspan="6" class="empty-msg">لا توجد شركات مسجلة بعد.</td></tr>`;
-
-      const compMap = Object.fromEntries(companies.map(c => [c.id, c.name]));
-
