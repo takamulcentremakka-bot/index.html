@@ -4,26 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>محاسبي برو - إدارة أرصدة الشركات</title>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif}
 body{background:#f3f4f6;color:#1f2937;display:flex;min-height:100vh}
 .sidebar{width:250px;background:#111827;color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
 .logo{font-size:22px;font-weight:700;text-align:center;padding-bottom:20px;border-bottom:1px solid #374151;margin-bottom:20px;color:#60a5fa}
-.nav-item{padding:12px 15px;border-radius:8px;cursor:pointer;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:10px}
+.nav-item{padding:12px 15px;border-radius:8px;cursor:pointer;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:10px;transition:.2s}
 .nav-item:hover{background:#1f2937}.nav-item.active{background:#2563eb;color:#fff}
 .status-box{font-size:12px;background:#1f2937;padding:12px;border-radius:8px;line-height:1.6;border:1px solid #374151}
 .main{flex:1;padding:30px;overflow-y:auto}
 .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:15px}
 .header h1{font-size:24px;font-weight:700;color:#111827}
 .actions{display:flex;gap:10px}
-.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
-.btn-primary{background:#2563eb;color:#fff}.btn-dark{background:#1f2937;color:#fff}.btn-danger{background:#dc2626;color:#fff;padding:5px 10px;font-size:12px}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;transition:.2s}
+.btn-primary{background:#2563eb;color:#fff}.btn-primary:hover{background:#1d4ed8}
+.btn-dark{background:#1f2937;color:#fff}.btn-dark:hover{background:#111827}
+.btn-danger{background:#dc2626;color:#fff;padding:5px 10px;font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:30px}
 .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
 .card h3{font-size:14px;color:#6b7280;margin-bottom:10px}.card .val{font-size:22px;font-weight:700}
 .red{color:#dc2626}.blue{color:#2563eb}.green{color:#16a34a}
-.panel{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:25px}
+.panel{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:25px;overflow-x:auto}
 .panel h2{font-size:18px;margin-bottom:15px;border-bottom:1px solid #e5e7eb;padding-bottom:10px}
 table{width:100%;border-collapse:collapse;text-align:right}
 th,td{padding:12px;border-bottom:1px solid #e5e7eb;font-size:14px}
@@ -43,13 +44,13 @@ th{background:#f9fafb;color:#4b5563;font-weight:600}
 <div class="sidebar">
   <div>
     <div class="logo">📊 محاسبي برو</div>
-    <div class="nav-item active" onclick="tab('dash',this)">🏠 لوحة التحكم</div>
-    <div class="nav-item" onclick="tab('comp',this)">🏢 أرصدة الشركات</div>
-    <div class="nav-item" onclick="tab('txs',this)">📑 سجل القيود والفواتير</div>
+    <div class="nav-item active" id="nav-dash" onclick="tab('dash',this)">🏠 لوحة التحكم</div>
+    <div class="nav-item" id="nav-comp" onclick="tab('comp',this)">🏢 أرصدة الشركات</div>
+    <div class="nav-item" id="nav-txs" onclick="tab('txs',this)">📑 سجل القيود والفواتير</div>
   </div>
   <div class="status-box">
     <div>العملة: <strong>ريال سعودي (ر.س)</strong></div>
-    <div id="status" style="color:#fbbf24;margin-top:5px">⏳ جاري الاتصال بالسحابة...</div>
+    <div id="status" style="color:#fbbf24;margin-top:5px">⏳ جاري تهيئة الاتصال...</div>
   </div>
 </div>
 
@@ -57,8 +58,8 @@ th{background:#f9fafb;color:#4b5563;font-weight:600}
   <div class="header">
     <h1 id="pTitle">لوحة التحكم - أرصدة الشركات</h1>
     <div class="actions">
-      <button class="btn btn-primary" onclick="openM('txM')">+ إضافة قيد (فاتورة / سداد)</button>
-      <button class="btn btn-dark" onclick="openM('compM')">+ إضافة شركة</button>
+      <button type="button" class="btn btn-primary" onclick="openM('txM')">+ إضافة قيد (فاتورة / سداد)</button>
+      <button type="button" class="btn btn-dark" onclick="openM('compM')">+ إضافة شركة</button>
     </div>
   </div>
 
@@ -79,26 +80,29 @@ th{background:#f9fafb;color:#4b5563;font-weight:600}
 
 <div id="compM" class="modal"><div class="modal-box">
   <h3>إضافة شركة / مورد جديد</h3>
-  <div class="fg"><label>اسم الشركة *</label><input type="text" id="cName"></div>
-  <div class="fg"><label>الرقم الضريبي أو الجوال</label><input type="text" id="cInfo"></div>
+  <div class="fg"><label>اسم الشركة *</label><input type="text" id="cName" placeholder="مثال: شركة حياة المستهلك"></div>
+  <div class="fg"><label>الرقم الضريبي أو الجوال</label><input type="text" id="cInfo" placeholder="اختياري"></div>
   <div class="fg"><label>رصيد افتتاحي سابق (ر.س)</label><input type="number" id="cOpen" value="0" step="0.01"></div>
-  <div class="m-foot"><button class="btn" onclick="closeM('compM')">إلغاء</button><button class="btn btn-dark" onclick="addComp()">حفظ الشركة</button></div>
+  <div class="m-foot"><button type="button" class="btn" onclick="closeM('compM')">إلغاء</button><button type="button" class="btn btn-dark" onclick="addComp()">حفظ الشركة</button></div>
 </div></div>
 
 <div id="txM" class="modal"><div class="modal-box">
   <h3>تسجيل فاتورة مشتريات أو دفعة سداد</h3>
   <div class="fg"><label>اختر الشركة *</label><select id="tComp"></select></div>
   <div class="fg"><label>نوع العملية *</label><select id="tType"><option value="invoice">فاتورة مشتريات</option><option value="payment">دفعة سداد</option></select></div>
-  <div class="fg"><label>المبلغ (ر.س) *</label><input type="number" id="tAmt" step="0.01"></div>
+  <div class="fg"><label>المبلغ (ر.س) *</label><input type="number" id="tAmt" step="0.01" placeholder="0.00"></div>
   <div class="fg"><label>التاريخ *</label><input type="date" id="tDate"></div>
-  <div class="fg"><label>البيان / رقم الفاتورة</label><input type="text" id="tDesc"></div>
-  <div class="m-foot"><button class="btn" onclick="closeM('txM')">إلغاء</button><button class="btn btn-primary" onclick="addTx()">حفظ العملية</button></div>
+  <div class="fg"><label>البيان / رقم الفاتورة</label><input type="text" id="tDesc" placeholder="رقم الفاتورة أو ملاحظة"></div>
+  <div class="m-foot"><button type="button" class="btn" onclick="closeM('txM')">إلغاء</button><button type="button" class="btn btn-primary" onclick="addTx()">حفظ العملية</button></div>
 </div></div>
 
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <script>
-let data = JSON.parse(localStorage.getItem('mohasibi_v2')) || {companies:[], transactions:[]};
+let data = {companies:[], transactions:[]};
+try {
+  const saved = localStorage.getItem('mohasibi_v3');
+  if (saved) data = JSON.parse(saved);
+} catch(e) {}
+
 let db = null;
 
 function tab(id, el) {
@@ -112,25 +116,35 @@ function tab(id, el) {
 
 function openM(id) {
   if (id === 'txM') {
-    if (!data.companies.length) return alert('يرجى إضافة شركة أولاً');
+    if (!data.companies || !data.companies.length) {
+      alert('يرجى إضافة شركة أولاً من زر (+ إضافة شركة)');
+      return;
+    }
     document.getElementById('tComp').innerHTML = data.companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     document.getElementById('tDate').valueAsDate = new Date();
   }
   document.getElementById(id).classList.add('show');
 }
 
-function closeM(id) { document.getElementById(id).classList.remove('show'); }
+function closeM(id) {
+  document.getElementById(id).classList.remove('show');
+}
 
 function addComp() {
   const name = document.getElementById('cName').value.trim();
-  if (!name) return alert('أدخل اسم الشركة');
+  if (!name) return alert('الرجاء إدخال اسم الشركة');
   const info = document.getElementById('cInfo').value.trim();
   const open = parseFloat(document.getElementById('cOpen').value) || 0;
   const id = 'c' + Date.now();
   data.companies.push({id, name, info});
-  if (open > 0) data.transactions.push({id:'t'+Date.now(), compId:id, type:'invoice', amount:open, date:new Date().toISOString().split('T')[0], desc:'رصيد افتتاحي'});
-  document.getElementById('cName').value = ''; document.getElementById('cInfo').value = ''; document.getElementById('cOpen').value = '0';
-  closeM('compM'); save();
+  if (open > 0) {
+    data.transactions.push({id:'t'+Date.now(), compId:id, type:'invoice', amount:open, date:new Date().toISOString().split('T')[0], desc:'رصيد افتتاحي'});
+  }
+  document.getElementById('cName').value = '';
+  document.getElementById('cInfo').value = '';
+  document.getElementById('cOpen').value = '0';
+  closeM('compM');
+  save();
 }
 
 function addTx() {
@@ -139,32 +153,98 @@ function addTx() {
   const amount = parseFloat(document.getElementById('tAmt').value);
   const date = document.getElementById('tDate').value;
   const desc = document.getElementById('tDesc').value.trim() || '-';
-  if (!amount || amount <= 0) return alert('أدخل مبلغاً صحيحاً');
+  if (!amount || amount <= 0) return alert('الرجاء إدخال مبلغ صحيح');
   data.transactions.push({id:'t'+Date.now(), compId, type, amount, date, desc});
-  document.getElementById('tAmt').value = ''; document.getElementById('tDesc').value = '';
-  closeM('txM'); save();
+  document.getElementById('tAmt').value = '';
+  document.getElementById('tDesc').value = '';
+  closeM('txM');
+  save();
 }
 
 function delComp(id) {
-  if (!confirm('حذف الشركة وعملياتها؟')) return;
+  if (!confirm('هل تريد حذف الشركة وجميع عملياتها؟')) return;
   data.companies = data.companies.filter(c => c.id !== id);
   data.transactions = data.transactions.filter(t => t.compId !== id);
   save();
 }
 
 function delTx(id) {
-  if (!confirm('حذف العملية؟')) return;
+  if (!confirm('هل تريد حذف هذه العملية؟')) return;
   data.transactions = data.transactions.filter(t => t.id !== id);
   save();
 }
 
 function render() {
   let pur = 0, pay = 0;
-  const stats = data.companies.map(c => {
-    const txs = data.transactions.filter(t => t.compId === c.id);
-    const p = txs.filter(t => t.type === 'invoice').reduce((s, t) => s + t.amount, 0);
-    const y = txs.filter(t => t.type === 'payment').reduce((s, t) => s + t.amount, 0);
+  const stats = (data.companies || []).map(c => {
+    const txs = (data.transactions || []).filter(t => t.compId === c.id);
+    const p = txs.filter(t => t.type === 'invoice').reduce((s, t) => s + Number(t.amount), 0);
+    const y = txs.filter(t => t.type === 'payment').reduce((s, t) => s + Number(t.amount), 0);
     pur += p; pay += y;
     return {...c, p, y, r: p - y};
   });
   document.getElementById('sPur').innerText = pur.toFixed(2) + ' ر.س';
+  document.getElementById('sPay').innerText = pay.toFixed(2) + ' ر.س';
+  document.getElementById('sRem').innerText = (pur - pay).toFixed(2) + ' ر.س';
+  document.getElementById('sCnt').innerText = stats.length;
+
+  document.getElementById('dComp').innerHTML = stats.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.p.toFixed(2)}</td><td>${c.y.toFixed(2)}</td><td class="red"><strong>${c.r.toFixed(2)}</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#6b7280">لا توجد شركات مسجلة</td></tr>';
+  document.getElementById('fComp').innerHTML = stats.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.info||'-'}</td><td>${c.p.toFixed(2)}</td><td>${c.y.toFixed(2)}</td><td class="red"><strong>${c.r.toFixed(2)}</strong></td><td><button type="button" class="btn btn-danger" onclick="delComp('${c.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#6b7280">لا توجد شركات مسجلة</td></tr>';
+
+  const rev = [...(data.transactions || [])].reverse();
+  const cName = id => ((data.companies || []).find(c => c.id === id) || {name:'محذوفة'}).name;
+  document.getElementById('dTx').innerHTML = rev.slice(0,5).map(t => `<tr><td>${t.date}</td><td>${cName(t.compId)}</td><td>${t.desc}</td><td>${t.type==='invoice'?'<span class="blue">فاتورة</span>':'<span class="green">سداد</span>'}</td><td><strong>${Number(t.amount).toFixed(2)} ر.س</strong></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#6b7280">لا توجد عمليات مسجلة</td></tr>';
+  document.getElementById('fTx').innerHTML = rev.map(t => `<tr><td>${t.date}</td><td>${cName(t.compId)}</td><td>${t.desc}</td><td>${t.type==='invoice'?'<span class="blue">فاتورة</span>':'<span class="green">سداد</span>'}</td><td><strong>${Number(t.amount).toFixed(2)} ر.س</strong></td><td><button type="button" class="btn btn-danger" onclick="delTx('${t.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#6b7280">لا توجد عمليات مسجلة</td></tr>';
+}
+
+function save() {
+  try { localStorage.setItem('mohasibi_v3', JSON.stringify(data)); } catch(e) {}
+  render();
+  if (db) {
+    db.collection('mohasibi').doc('takamul_main').set(data)
+      .then(() => setSt('🟢 متصل ومتزامن سحابياً', '#4ade80'))
+      .catch(err => setSt('🔴 خطأ صلاحيات السحابة (راجع Rules)', '#f87171'));
+  }
+}
+
+function setSt(t, c) {
+  const e = document.getElementById('status');
+  if (e) { e.innerText = t; e.style.color = c; }
+}
+
+render();
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.body.appendChild(s);
+  });
+}
+
+(async function initCloud() {
+  const base = ['https://www.gstatic.com', 'firebasejs', '10.12.2'].join('/');
+  try {
+    await loadScript(base + '/firebase-app-compat.js');
+    await loadScript(base + '/firebase-firestore-compat.js');
+    firebase.initializeApp({ projectId: 'index-ba854' });
+    db = firebase.firestore();
+    db.collection('mohasibi').doc('takamul_main').onSnapshot(doc => {
+      if (doc.exists) {
+        data = doc.data();
+        try { localStorage.setItem('mohasibi_v3', JSON.stringify(data)); } catch(e) {}
+        render();
+      }
+      setSt('🟢 متصل ومتزامن سحابياً', '#4ade80');
+    }, err => {
+      setSt('🔴 خطأ صلاحيات السحابة: فعّل Rules', '#f87171');
+    });
+  } catch (e) {
+    setSt('🟠 وضع العمل المحلي (تعذر تحميل السحابة)', '#fbbf24');
+  }
+})();
+</script>
+</body>
+</html>
