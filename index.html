@@ -1,217 +1,170 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محاسبي برو - إدارة أرصدة الشركات</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; display: flex; min-height: 100vh; }
-        .sidebar { width: 250px; background-color: #111827; color: #fff; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-        .logo { font-size: 22px; font-weight: 700; text-align: center; padding-bottom: 20px; border-bottom: 1px solid #374151; margin-bottom: 20px; color: #60a5fa; }
-        .nav-item { padding: 12px 15px; border-radius: 8px; cursor: pointer; margin-bottom: 8px; transition: 0.2s; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-        .nav-item:hover { background-color: #1f2937; }
-        .nav-item.active { background-color: #2563eb; color: #fff; }
-        .status-box { font-size: 12px; background: #1f2937; padding: 12px; border-radius: 8px; line-height: 1.6; border: 1px solid #374151; }
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
-        .header h1 { font-size: 24px; font-weight: 700; color: #111827; }
-        .actions { display: flex; gap: 10px; }
-        .btn { padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
-        .btn-primary { background-color: #2563eb; color: #fff; }
-        .btn-primary:hover { background-color: #1d4ed8; }
-        .btn-dark { background-color: #1f2937; color: #fff; }
-        .btn-dark:hover { background-color: #111827; }
-        .btn-danger { background-color: #dc2626; color: #fff; padding: 5px 10px; font-size: 12px; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center; }
-        .card h3 { font-size: 14px; color: #6b7280; margin-bottom: 10px; }
-        .card .val { font-size: 22px; font-weight: 700; }
-        .text-red { color: #dc2626; }
-        .text-blue { color: #2563eb; }
-        .text-green { color: #16a34a; }
-        .panel { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 25px; }
-        .panel h2 { font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
-        table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { padding: 12px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
-        th { background-color: #f9fafb; color: #4b5563; font-weight: 600; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-        .modal.show { display: flex; }
-        .modal-box { background: #fff; padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; }
-        .modal-box h3 { margin-bottom: 15px; font-size: 18px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
-        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-        .view-section { display: none; }
-        .view-section.active { display: block; }
-        @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبي برو - إدارة أرصدة الشركات</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:#f3f4f6;color:#1f2937;display:flex;min-height:100vh}
+.sidebar{width:250px;background:#111827;color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.logo{font-size:22px;font-weight:700;text-align:center;padding-bottom:20px;border-bottom:1px solid #374151;margin-bottom:20px;color:#60a5fa}
+.nav-item{padding:12px 15px;border-radius:8px;cursor:pointer;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:10px}
+.nav-item:hover{background:#1f2937}.nav-item.active{background:#2563eb;color:#fff}
+.status-box{font-size:12px;background:#1f2937;padding:12px;border-radius:8px;line-height:1.6;border:1px solid #374151}
+.main{flex:1;padding:30px;overflow-y:auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:15px}
+.header h1{font-size:24px;font-weight:700;color:#111827}
+.actions{display:flex;gap:10px}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.btn-primary{background:#2563eb;color:#fff}.btn-dark{background:#1f2937;color:#fff}.btn-danger{background:#dc2626;color:#fff;padding:5px 10px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:30px}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
+.card h3{font-size:14px;color:#6b7280;margin-bottom:10px}.card .val{font-size:22px;font-weight:700}
+.red{color:#dc2626}.blue{color:#2563eb}.green{color:#16a34a}
+.panel{background:#fff;padding:20px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:25px}
+.panel h2{font-size:18px;margin-bottom:15px;border-bottom:1px solid #e5e7eb;padding-bottom:10px}
+table{width:100%;border-collapse:collapse;text-align:right}
+th,td{padding:12px;border-bottom:1px solid #e5e7eb;font-size:14px}
+th{background:#f9fafb;color:#4b5563;font-weight:600}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);justify-content:center;align-items:center;z-index:1000}
+.modal.show{display:flex}
+.modal-box{background:#fff;padding:25px;border-radius:12px;width:90%;max-width:440px}
+.modal-box h3{margin-bottom:15px;font-size:18px}
+.fg{margin-bottom:15px}.fg label{display:block;margin-bottom:5px;font-size:14px;font-weight:600}
+.fg input,.fg select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+.m-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.sec{display:none}.sec.active{display:block}
+@media(max-width:768px){body{flex-direction:column}.sidebar{width:100%}}
+</style>
 </head>
 <body>
-
 <div class="sidebar">
-    <div>
-        <div class="logo">📊 محاسبي برو</div>
-        <div class="nav-item active" onclick="switchTab('dashboard', this)">🏠 لوحة التحكم</div>
-        <div class="nav-item" onclick="switchTab('companies', this)">🏢 أرصدة الشركات</div>
-        <div class="nav-item" onclick="switchTab('transactions', this)">📑 سجل القيود والفواتير</div>
-    </div>
-    <div class="status-box">
-        <div>العملة: <strong>ريال سعودي (ر.س)</strong></div>
-        <div id="cloudStatus" style="color: #fbbf24; margin-top: 5px;">⏳ جاري الاتصال بالسحابة...</div>
-    </div>
+  <div>
+    <div class="logo">📊 محاسبي برو</div>
+    <div class="nav-item active" onclick="tab('dash',this)">🏠 لوحة التحكم</div>
+    <div class="nav-item" onclick="tab('comp',this)">🏢 أرصدة الشركات</div>
+    <div class="nav-item" onclick="tab('txs',this)">📑 سجل القيود والفواتير</div>
+  </div>
+  <div class="status-box">
+    <div>العملة: <strong>ريال سعودي (ر.س)</strong></div>
+    <div id="status" style="color:#fbbf24;margin-top:5px">⏳ جاري الاتصال بالسحابة...</div>
+  </div>
 </div>
 
-<div class="main-content">
-    <div class="header">
-        <h1 id="pageTitle">لوحة التحكم - أرصدة الشركات</h1>
-        <div class="actions">
-            <button class="btn btn-primary" onclick="openModal('txModal')">+ إضافة قيد (فاتورة / سداد)</button>
-            <button class="btn btn-dark" onclick="openModal('compModal')">+ إضافة شركة</button>
-        </div>
+<div class="main">
+  <div class="header">
+    <h1 id="pTitle">لوحة التحكم - أرصدة الشركات</h1>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="openM('txM')">+ إضافة قيد (فاتورة / سداد)</button>
+      <button class="btn btn-dark" onclick="openM('compM')">+ إضافة شركة</button>
     </div>
+  </div>
 
-    <!-- لوحة التحكم -->
-    <div id="dashboard" class="view-section active">
-        <div class="cards">
-            <div class="card">
-                <h3>إجمالي مستحقات الشركات (المتبقي)</h3>
-                <div class="val text-red" id="statRemaining">0.00 ر.س</div>
-            </div>
-            <div class="card">
-                <h3>إجمالي فواتير المشتريات</h3>
-                <div class="val text-blue" id="statPurchases">0.00 ر.س</div>
-            </div>
-            <div class="card">
-                <h3>إجمالي الدفعات المسددة</h3>
-                <div class="val text-green" id="statPaid">0.00 ر.س</div>
-            </div>
-            <div class="card">
-                <h3>عدد الشركات المسجلة</h3>
-                <div class="val" id="statCount">0</div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h2>ملخص أرصدة الشركات</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>اسم الشركة</th>
-                        <th>إجمالي المشتريات</th>
-                        <th>إجمالي المسدد</th>
-                        <th>الرصيد المتبقي للشركة</th>
-                    </tr>
-                </thead>
-                <tbody id="dashCompTable"></tbody>
-            </table>
-        </div>
-
-        <div class="panel">
-            <h2>أحدث العمليات المسجلة</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>التاريخ</th>
-                        <th>الشركة (المورد)</th>
-                        <th>البيان / رقم الفاتورة</th>
-                        <th>النوع</th>
-                        <th>المبلغ</th>
-                    </tr>
-                </thead>
-                <tbody id="dashTxTable"></tbody>
-            </table>
-        </div>
+  <div id="dash" class="sec active">
+    <div class="cards">
+      <div class="card"><h3>إجمالي مستحقات الشركات (المتبقي)</h3><div class="val red" id="sRem">0.00 ر.س</div></div>
+      <div class="card"><h3>إجمالي فواتير المشتريات</h3><div class="val blue" id="sPur">0.00 ر.س</div></div>
+      <div class="card"><h3>إجمالي الدفعات المسددة</h3><div class="val green" id="sPay">0.00 ر.س</div></div>
+      <div class="card"><h3>عدد الشركات المسجلة</h3><div class="val" id="sCnt">0</div></div>
     </div>
+    <div class="panel"><h2>ملخص أرصدة الشركات</h2><table><thead><tr><th>اسم الشركة</th><th>إجمالي المشتريات</th><th>إجمالي المسدد</th><th>الرصيد المتبقي للشركة</th></tr></thead><tbody id="dComp"></tbody></table></div>
+    <div class="panel"><h2>أحدث العمليات المسجلة</h2><table><thead><tr><th>التاريخ</th><th>الشركة (المورد)</th><th>البيان / رقم الفاتورة</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody id="dTx"></tbody></table></div>
+  </div>
 
-    <!-- صفحة الشركات -->
-    <div id="companies" class="view-section">
-        <div class="panel">
-            <h2>قائمة الشركات وأرصدتها التفصيلية</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>اسم الشركة</th>
-                        <th>الرقم الضريبي / الجوال</th>
-                        <th>إجمالي المشتريات</th>
-                        <th>إجمالي المسدد</th>
-                        <th>المتبقي</th>
-                        <th>إجراء</th>
-                    </tr>
-                </thead>
-                <tbody id="fullCompTable"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- صفحة القيود -->
-    <div id="transactions" class="view-section">
-        <div class="panel">
-            <h2>سجل القيود والفواتير الكامل</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>التاريخ</th>
-                        <th>الشركة</th>
-                        <th>البيان</th>
-                        <th>النوع</th>
-                        <th>المبلغ</th>
-                        <th>إجراء</th>
-                    </tr>
-                </thead>
-                <tbody id="fullTxTable"></tbody>
-            </table>
-        </div>
-    </div>
+  <div id="comp" class="sec"><div class="panel"><h2>قائمة الشركات وأرصدتها</h2><table><thead><tr><th>اسم الشركة</th><th>الرقم الضريبي / الجوال</th><th>المشتريات</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody id="fComp"></tbody></table></div></div>
+  <div id="txs" class="sec"><div class="panel"><h2>سجل القيود والفواتير الكامل</h2><table><thead><tr><th>التاريخ</th><th>الشركة</th><th>البيان</th><th>النوع</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody id="fTx"></tbody></table></div></div>
 </div>
 
-<!-- نافذة إضافة شركة -->
-<div id="compModal" class="modal">
-    <div class="modal-box">
-        <h3>إضافة شركة / مورد جديد</h3>
-        <div class="form-group">
-            <label>اسم الشركة *</label>
-            <input type="text" id="compName" placeholder="مثال: شركة حياة المستهلك">
-        </div>
-        <div class="form-group">
-            <label>الرقم الضريبي أو الجوال (اختياري)</label>
-            <input type="text" id="compInfo" placeholder="أدخل الرقم الضريبي أو الجوال">
-        </div>
-        <div class="form-group">
-            <label>رصيد افتتاحي سابق (ر.س)</label>
-            <input type="number" id="compOpening" value="0" step="0.01">
-        </div>
-        <div class="modal-footer">
-            <button class="btn" onclick="closeModal('compModal')">إلغاء</button>
-            <button class="btn btn-dark" onclick="saveCompany()">حفظ الشركة</button>
-        </div>
-    </div>
-</div>
+<div id="compM" class="modal"><div class="modal-box">
+  <h3>إضافة شركة / مورد جديد</h3>
+  <div class="fg"><label>اسم الشركة *</label><input type="text" id="cName"></div>
+  <div class="fg"><label>الرقم الضريبي أو الجوال</label><input type="text" id="cInfo"></div>
+  <div class="fg"><label>رصيد افتتاحي سابق (ر.س)</label><input type="number" id="cOpen" value="0" step="0.01"></div>
+  <div class="m-foot"><button class="btn" onclick="closeM('compM')">إلغاء</button><button class="btn btn-dark" onclick="addComp()">حفظ الشركة</button></div>
+</div></div>
 
-<!-- نافذة إضافة قيد -->
-<div id="txModal" class="modal">
-    <div class="modal-box">
-        <h3>تسجيل فاتورة مشتريات أو دفعة سداد</h3>
-        <div class="form-group">
-            <label>اختر الشركة *</label>
-            <select id="txComp"></select>
-        </div>
-        <div class="form-group">
-            <label>نوع العملية *</label>
-            <select id="txType">
-                <option value="invoice">فاتورة مشتريات (تزيد المستحقات)</option>
-                <option value="payment">دفعة سداد (تخصم من المستحقات)</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>المبلغ (ر.س) *</label>
-            <input type="number" id="txAmount" placeholder="0.00" step="0.01">
-        </div>
-        <div class="form-group">
-            <label>التاريخ *</label>
-            <input type="date" id="txDate">
-        </div>
-        <div class="form-group">
-            <label>البيان / رقم الفاتورة</label>
+<div id="txM" class="modal"><div class="modal-box">
+  <h3>تسجيل فاتورة مشتريات أو دفعة سداد</h3>
+  <div class="fg"><label>اختر الشركة *</label><select id="tComp"></select></div>
+  <div class="fg"><label>نوع العملية *</label><select id="tType"><option value="invoice">فاتورة مشتريات</option><option value="payment">دفعة سداد</option></select></div>
+  <div class="fg"><label>المبلغ (ر.س) *</label><input type="number" id="tAmt" step="0.01"></div>
+  <div class="fg"><label>التاريخ *</label><input type="date" id="tDate"></div>
+  <div class="fg"><label>البيان / رقم الفاتورة</label><input type="text" id="tDesc"></div>
+  <div class="m-foot"><button class="btn" onclick="closeM('txM')">إلغاء</button><button class="btn btn-primary" onclick="addTx()">حفظ العملية</button></div>
+</div></div>
+
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script>
+let data = JSON.parse(localStorage.getItem('mohasibi_v2')) || {companies:[], transactions:[]};
+let db = null;
+
+function tab(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  const titles = {dash:'لوحة التحكم - أرصدة الشركات', comp:'أرصدة الشركات', txs:'سجل القيود والفواتير'};
+  document.getElementById('pTitle').innerText = titles[id];
+}
+
+function openM(id) {
+  if (id === 'txM') {
+    if (!data.companies.length) return alert('يرجى إضافة شركة أولاً');
+    document.getElementById('tComp').innerHTML = data.companies.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    document.getElementById('tDate').valueAsDate = new Date();
+  }
+  document.getElementById(id).classList.add('show');
+}
+
+function closeM(id) { document.getElementById(id).classList.remove('show'); }
+
+function addComp() {
+  const name = document.getElementById('cName').value.trim();
+  if (!name) return alert('أدخل اسم الشركة');
+  const info = document.getElementById('cInfo').value.trim();
+  const open = parseFloat(document.getElementById('cOpen').value) || 0;
+  const id = 'c' + Date.now();
+  data.companies.push({id, name, info});
+  if (open > 0) data.transactions.push({id:'t'+Date.now(), compId:id, type:'invoice', amount:open, date:new Date().toISOString().split('T')[0], desc:'رصيد افتتاحي'});
+  document.getElementById('cName').value = ''; document.getElementById('cInfo').value = ''; document.getElementById('cOpen').value = '0';
+  closeM('compM'); save();
+}
+
+function addTx() {
+  const compId = document.getElementById('tComp').value;
+  const type = document.getElementById('tType').value;
+  const amount = parseFloat(document.getElementById('tAmt').value);
+  const date = document.getElementById('tDate').value;
+  const desc = document.getElementById('tDesc').value.trim() || '-';
+  if (!amount || amount <= 0) return alert('أدخل مبلغاً صحيحاً');
+  data.transactions.push({id:'t'+Date.now(), compId, type, amount, date, desc});
+  document.getElementById('tAmt').value = ''; document.getElementById('tDesc').value = '';
+  closeM('txM'); save();
+}
+
+function delComp(id) {
+  if (!confirm('حذف الشركة وعملياتها؟')) return;
+  data.companies = data.companies.filter(c => c.id !== id);
+  data.transactions = data.transactions.filter(t => t.compId !== id);
+  save();
+}
+
+function delTx(id) {
+  if (!confirm('حذف العملية؟')) return;
+  data.transactions = data.transactions.filter(t => t.id !== id);
+  save();
+}
+
+function render() {
+  let pur = 0, pay = 0;
+  const stats = data.companies.map(c => {
+    const txs = data.transactions.filter(t => t.compId === c.id);
+    const p = txs.filter(t => t.type === 'invoice').reduce((s, t) => s + t.amount, 0);
+    const y = txs.filter(t => t.type === 'payment').reduce((s, t) => s + t.amount, 0);
+    pur += p; pay += y;
+    return {...c, p, y, r: p - y};
+  });
+  document.getElementById('sPur').innerText = pur.toFixed(2) + ' ر.س';
