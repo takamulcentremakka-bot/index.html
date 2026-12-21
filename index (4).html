@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاسبي برو - الإدارة المتكاملة للحسابات</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f1f5f9; color: #1e293b; direction: rtl; }
+    .hidden { display: none !important; }
+    
+    /* شاشة تسجيل الدخول */
+    #loginScreen {
+      position: fixed; inset: 0; background: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; padding: 16px;
+    }
+    .login-card {
+      background: #ffffff; padding: 32px; border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+      width: 100%; max-width: 420px; border: 1px solid #e2e8f0;
+    }
+    .login-logo {
+      width: 56px; height: 56px; background: #eff6ff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 16px;
+    }
+    .login-title { font-size: 24px; font-weight: 800; text-align: center; color: #0f172a; margin-bottom: 4px; }
+    .login-sub { font-size: 13px; text-align: center; color: #64748b; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1;
+      border-radius: 10px; font-size: 14px; outline: none; transition: border 0.2s;
+    }
+    .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .pass-wrapper { position: relative; }
+    .pass-wrapper .form-input { padding-left: 44px; }
+    .eye-btn {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 42px;
+      background: none; border: none; cursor: pointer; color: #64748b;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .eye-btn:hover { color: #2563eb; }
+    .error-box {
+      background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+      font-size: 12px; font-weight: 700; padding: 10px; border-radius: 8px;
+      text-align: center; margin-bottom: 16px;
+    }
+    .btn-primary {
+      width: 100%; background: #2563eb; color: #ffffff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    /* الواجهة الرئيسية */
+    header { background: #0f172a; color: #ffffff; padding: 12px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 18px; font-weight: 800; }
+    .status-text { font-size: 11px; color: #34d399; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-btn {
+      background: #1e293b; color: #e2e8f0; border: none; padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: #2563eb; color: #ffffff; }
+    .btn-logout { background: #dc2626; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; margin-right: 8px; }
+    .btn-logout:hover { background: #b91c1c; }
+
+    main { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #ffffff; padding: 20px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .stat-label { font-size: 12px; color: #64748b; font-weight: 700; margin-bottom: 6px; }
+    .stat-val { font-size: 22px; font-weight: 800; }
+    .text-amber { color: #d97706; }
+    .text-blue { color: #2563eb; }
+    .text-rose { color: #e11d48; }
+    .text-emerald { color: #059669; }
+
+    .card { background: #ffffff; padding: 24px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .card-title { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .btn-success { background: #059669; color: #ffffff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-success:hover { background: #047857; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; }
+    .input-amber { border-color: #fcd34d; background: #fffbeb; font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: right; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; padding: 12px; border-bottom: 2px solid #e2e8f0; }
+    td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+    .btn-del { background: none; border: none; color: #dc2626; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-del:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">📊</div>
+      <h1 class="login-title">محاسبي برو</h1>
+      <p class="login-sub">تسجيل الدخول لإدارة أرصدة الشركات والموردين</p>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label">اسم المستخدم</label>
+          <input type="text" id="usernameInput" autocomplete="off" required class="form-input" placeholder="أدخل اسم المستخدم">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">كلمة المرور</label>
+          <div class="pass-wrapper">
+            <input type="password" id="passwordInput" autocomplete="new-password" required class="form-input" placeholder="أدخل كلمة المرور">
+            <button type="button" id="togglePassBtn" class="eye-btn" title="إظهار / إخفاء كلمة المرور">
+              <svg id="eyeOpen" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeClosed" class="hidden" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="error-box hidden">
+          بيانات الدخول غير صحيحة! تأكد من اسم المستخدم وكلمة المرور.
+        </div>
+
+        <button type="submit" class="btn-primary">دخول للنظام</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- واجهة النظام الرئيسية -->
+  <div id="mainApp" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <span style="font-size: 24px;">📊</span>
+          <div>
+            <h1>محاسبي برو</h1>
+            <div id="cloudStatus" class="status-text">● متصل وجاهز للعمل</div>
+          </div>
+        </div>
+
+        <nav>
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active">لوحة التحكم</button>
+          <button onclick="switchTab('companies')" id="nav-companies" class="nav-btn">الشركات والرصيد المرحل</button>
+          <button onclick="switchTab('suppliers')" id="nav-suppliers" class="nav-btn">الموردين</button>
+          <button onclick="switchTab('transactions')" id="nav-transactions" class="nav-btn">الفواتير والسندات</button>
+          <button onclick="logoutUser()" class="btn-logout">تسجيل خروج</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. لوحة التحكم -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">إجمالي الأرصدة المرحّلة (شركات)</div>
+            <div id="stat-carried" class="stat-val text-amber">0.00 ر.س</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">صافي مستحقات الشركات</div>
+            <div id="stat-companies" class="stat-val text-blue">0.00 ر.س</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">إجمالي مستحقات الموردين</div>
+            <div id="stat-suppliers" class="stat-val text-rose">0.00 ر.س</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">عدد العمليات المسجلة</div>
+            <div id="stat-txCount" class="stat-val text-emerald">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ملخص أرصدة الشركات (شامل الرصيد المرحل)</h2>
+            <button onclick="exportCSV()" class="btn-success">تصدير تقرير Excel (CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم الشركة</th>
+                  <th>رصيد مرحل (سنة سابقة)</th>
+                  <th>حركات العام الحالي</th>
+                  <th>الرصيد الإجمالي الحالي</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. الشركات والرصيد المرحل -->
+      <section id="tab-companies" class="tab-content">
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom: 16px;">إضافة شركة جديدة / إدخال رصيد مرحل</h2>
+          <form id="companyForm" class="form-grid">
+            <div>
+              <label class="form-label">اسم الشركة *</label>
+              <input type="text" id="compName" required class="form-input" placeholder="مثال: شركة حياة المستهلك">
+            </div>
+            <div>
+              <label class="form-label">الرقم الضريبي / السجل</label>
+              <input type="text" id="compTax" class="form-input" placeholder="اختياري">
+            </div>
+            <div>
+              <label class="form-label text-amber">رصيد مرحل من السنة السابقة (ر.س)</label>
+              <input type="number" step="0.01" id="compCarried" value="0" required class="form-input input-amber">
+            </div>
+            <button type="submit" class="btn-primary">+ حفظ الشركة والرصيد المرحل</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 16px;">قائمة الشركات المسجلة</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الشركة</th>
+                  <th>الرقم الضريبي</th>
+                  <th>الرصيد المرحل</th>
+                  <th>الرصيد النهائي</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="companiesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. الموردين -->
+      <section id="tab-suppliers" class="tab-content">
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom: 16px;">إضافة مورد جديد</h2>
+          <form id="supplierForm" class="form-grid">
+            <div>
+              <label class="form-label">اسم المورد *</label>
+              <input type="text" id="supName" required class="form-input">
+            </div>
+            <div>
+              <label class="form-label">السجل التجاري</label>
+              <input type="text" id="supCr" class="form-input">
+            </div>
+            <div>
+              <label class="form-label">الرقم الضريبي</label>
+              <input type="text" id="supTax" class="form-input">
+            </div>
+            <div>
+              <label class="form-label">رصيد افتتاحي / مرحل (ر.س)</label>
+              <input type="number" step="0.01" id="supBalance" value="0" class="form-input">
+            </div>
+            <button type="submit" class="btn-primary">+ إضافة مورد</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 16px;">قائمة الموردين</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المورد</th>
+                  <th>السجل التجاري</th>
+                  <th>الرقم الضريبي</th>
+                  <th>الرصيد الحالي</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. الفواتير والسندات -->
+      <section id="tab-transactions" class="tab-content">
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom: 16px;">تسجيل فاتورة أو سند قبض/صرف</h2>
+          <form id="txForm" class="form-grid">
+            <div>
+              <label class="form-label">نوع العملية</label>
+              <select id="txType" class="form-input">
+                <option value="comp_invoice">فاتورة مبيعات (تزيد رصيد الشركة)</option>
+                <option value="comp_payment">سند قبض من شركة (ينقص رصيد الشركة)</option>
+                <option value="sup_invoice">فاتورة مشتريات آجل (تزيد رصيد المورد)</option>
+                <option value="sup_payment">سند صرف لمورد (ينقص رصيد المورد)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">الجهة (شركة / مورد)</label>
+              <select id="txEntity" required class="form-input"></select>
+            </div>
+            <div>
+              <label class="form-label">المبلغ (ر.س)</label>
+              <input type="number" step="0.01" id="txAmount" required class="form-input">
+            </div>
+            <div>
+              <label class="form-label">البيان / رقم الفاتورة</label>
+              <input type="text" id="txNote" required class="form-input" placeholder="مثال: فاتورة رقم 3556">
+            </div>
+            <button type="submit" class="btn-primary">حفظ العملية</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 16px;">سجل العمليات</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>النوع</th>
+                  <th>الجهة</th>
+                  <th>البيان</th>
+                  <th>المبلغ</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let state = {
+      companies: [],
+      suppliers: [],
+      transactions: []
+    };
+
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassBtn = document.getElementById('togglePassBtn');
+    const eyeOpen = document.getElementById('eyeOpen');
+    const eyeClosed = document.getElementById('eyeClosed');
+    const loginError = document.getElementById('loginError');
+
+    function clearLoginFields() {
+      usernameInput.value = '';
+      passwordInput.value = '';
+      passwordInput.type = 'password';
+      eyeOpen.classList.remove('hidden');
+      eyeClosed.classList.add('hidden');
+      loginError.classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', clearLoginFields);
+
+    togglePassBtn.addEventListener('click', function () {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      eyeOpen.classList.toggle('hidden', isPassword);
+      eyeClosed.classList.toggle('hidden', !isPassword);
+    });
+
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const u = usernameInput.value.trim();
+      const p = passwordInput.value.trim();
+
+      if (u === 'admin' && p === '123456') {
+        sessionStorage.setItem('mohasibi_logged_in', 'true');
+        clearLoginFields();
+        loginScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        loadData();
+      } else {
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    function logoutUser() {
+      sessionStorage.removeItem('mohasibi_logged_in');
+      clearLoginFields();
+      mainApp.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    }
+
+    if (sessionStorage.getItem('mohasibi_logged_in') === 'true') {
+      loginScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      loadData();
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem('mohasibi_pro_data_v4');
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {}
+      }
+      renderAll();
+    }
+
+    function saveData() {
+      localStorage.setItem('mohasibi_pro_data_v4', JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + tabName).classList.add('active');
+
+      if (tabName === 'transactions') updateEntityDropdown();
+    }
+
+    document.getElementById('companyForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('compName').value.trim();
+      const tax = document.getElementById('compTax').value.trim();
+      const carried = parseFloat(document.getElementById('compCarried').value) || 0;
+
+      state.companies.push({
+        id: 'c_' + Date.now(),
+        name: name,
+        tax: tax,
+        carriedBalance: carried
+      });
+      this.reset();
+      document.getElementById('compCarried').value = '0';
+      saveData();
+    });
+
+    function deleteCompany(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه الشركة؟')) return;
+      state.companies = state.companies.filter(c => c.id !== id);
+      saveData();
+    }
+
+    document.getElementById('supplierForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.suppliers.push({
+        id: 's_' + Date.now(),
+        name: document.getElementById('supName').value.trim(),
+        cr: document.getElementById('supCr').value.trim(),
+        tax: document.getElementById('supTax').value.trim(),
+        openingBalance: parseFloat(document.getElementById('supBalance').value) || 0
+      });
+      this.reset();
+      document.getElementById('supBalance').value = '0';
+      saveData();
+    });
+
+    function deleteSupplier(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا المورد؟')) return;
+      state.suppliers = state.suppliers.filter(s => s.id !== id);
+      saveData();
+    }
+
+    const txTypeSelect = document.getElementById('txType');
+    const txEntitySelect = document.getElementById('txEntity');
+
+    function updateEntityDropdown() {
+      const type = txTypeSelect.value;
+      txEntitySelect.innerHTML = '';
+      const list = type.startsWith('comp_') ? state.companies : state.suppliers;
+      if (list.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- أضف شركة أو مورد أولاً --';
+        txEntitySelect.appendChild(opt);
+        return;
+      }
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.name;
+        txEntitySelect.appendChild(opt);
+      });
+    }
+    txTypeSelect.addEventListener('change', updateEntityDropdown);
+
+    document.getElementById('txForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const entityId = txEntitySelect.value;
+      if (!entityId) return alert('يرجى اختيار الشركة أو المورد أولاً');
+
+      const type = txTypeSelect.value;
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      const note = document.getElementById('txNote').value.trim();
+
+      state.transactions.unshift({
+        id: 't_' + Date.now(),
+        date: new Date().toLocaleDateString('ar-SA'),
+        type: type,
+        entityId: entityId,
+        amount: amount,
+        note: note
+      });
+      this.reset();
+      saveData();
+    });
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveData();
+    }
+
+    function getCompanyStats(comp) {
+      let currentYearNet = 0;
+      state.transactions.forEach(t => {
+        if (t.entityId === comp.id) {
+          if (t.type === 'comp_invoice') currentYearNet += t.amount;
+          if (t.type === 'comp_payment') currentYearNet -= t.amount;
+        }
+      });
+      const carried = parseFloat(comp.carriedBalance) || 0;
+      return { carried: carried, currentYearNet: currentYearNet, total: carried + currentYearNet };
+    }
+
+    function getSupplierBalance(sup) {
+      let bal = parseFloat(sup.openingBalance) || 0;
+      state.transactions.forEach(t => {
+        if (t.entityId === sup.id) {
+          if (t.type === 'sup_invoice') bal += t.amount;
+          if (t.type === 'sup_payment') bal -= t.amount;
+        }
+      });
+      return bal;
+    }
+
+    function formatMoney(num) {
+      return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    }
+
+    function renderAll() {
+      let totalCarried = 0;
+      let totalCompanies = 0;
+      let totalSuppliers = 0;
+
+      const dashBody = document.getElementById('dashboardSummaryBody');
+      const compBody = document.getElementById('companiesTableBody');
+      dashBody.innerHTML = '';
+      compBody.innerHTML = '';
+
+      state.companies.forEach(c => {
+        const stats = getCompanyStats(c);
+        totalCarried += stats.carried;
+        totalCompanies += stats.total;
+
+        dashBody.innerHTML += `
+          <tr>
+            <td style="font-weight:700;">${c.name}</td>
+            <td class="text-amber" style="font-weight:700;">${formatMoney(stats.carried)}</td>
+            <td>${formatMoney(stats.currentYearNet)}</td>
+            <td class="text-blue" style="font-weight:800;">${formatMoney(stats.total)}</td>
+          </tr>
+        `;
+
+        compBody.innerHTML += `
+          <tr>
+            <td style="font-weight:700;">${c.name}</td>
+            <td>${c.tax || '-'}</td>
+            <td class="text-amber" style="font-weight:700;">${formatMoney(stats.carried)}</td>
+            <td class="text-blue" style="font-weight:800;">${formatMoney(stats.total)}</td>
+            <td><button onclick="deleteCompany('${c.id}')" class="btn-del">حذف</button></td>
+          </tr>
+        `;
+      });
+
+      const supBody = document.getElementById('suppliersTableBody');
+      supBody.innerHTML = '';
+      state.suppliers.forEach(s => {
+        const bal = getSupplierBalance(s);
+        totalSuppliers += bal;
+        supBody.innerHTML += `
+          <tr>
+            <td style="font-weight:700;">${s.name}</td>
+            <td>${s.cr || '-'}</td>
+            <td>${s.tax || '-'}</td>
+            <td class="text-rose" style="font-weight:800;">${formatMoney(bal)}</td>
+            <td><button onclick="deleteSupplier('${s.id}')" class="btn-del">حذف</button></td>
+          </tr>
+        `;
+      });
+
+      const txBody = document.getElementById('txTableBody');
+      txBody.innerHTML = '';
+      const typeLabels = {
+        comp_invoice: 'فاتورة مبيعات (شركة)',
+        comp_payment: 'سند قبض (شركة)',
+        sup_invoice: 'فاتورة مشتريات (مورد)',
+        sup_payment: 'سند صرف (مورد)'
+      };
+
+      state.transactions.forEach(t => {
+        const entity = [...state.companies, ...state.suppliers].find(x => x.id === t.entityId);
+        txBody.innerHTML += `
+          <tr>
+            <td>${t.date}</td>
+            <td>${typeLabels[t.type] || t.type}</td>
+            <td style="font-weight:700;">${entity ? entity.name : 'جهة محذوفة'}</td>
+            <td>${t.note}</td>
+            <td style="font-weight:700;">${formatMoney(t.amount)}</td>
+            <td><button onclick="deleteTx('${t.id}')" class="btn-del">حذف</button></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('stat-carried').textContent = formatMoney(totalCarried);
+      document.getElementById('stat-companies').textContent = formatMoney(totalCompanies);
+      document.getElementById('stat-suppliers').textContent = formatMoney(totalSuppliers);
+      document.getElementById('stat-txCount').textContent = state.transactions.length;
+    }
+
+    function exportCSV() {
+      let csv = "\uFEFFاسم الشركة,الرصيد المرحل,حركات العام الحالي,الرصيد الإجمالي\n";
+      state.companies.forEach(c => {
+        const s = getCompanyStats(c);
+        csv += `"${c.name}",${s.carried},${s.currentYearNet},${s.total}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "تقرير_محاسبي_برو.csv";
+      link.click();
+    }
+  </script>
+</body>
+</html>
